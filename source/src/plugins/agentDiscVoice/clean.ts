@@ -79,11 +79,28 @@ export function parseWordList(list: string): [RegExp, string][] {
         .map(([from, to]) => [new RegExp(`\\b${from.trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`, "g"), to.trim()]);
 }
 
+function isProseBlock(text: string) {
+    // Be conservative: unlabelled drafts have sentences, while code, commands,
+    // tables and diffs have syntax we should not read as if it were a draft.
+    if (/[{}|\\\u2500-\u257f]/u.test(text)) return false;
+    if (/^\s*(?:[$>]\s|[+-]|@@|\/\/|#|(?:const|let|var|function|def|class|import|export|return)\b|[\w.]+\()/m.test(text)) return false;
+    if (/<\/?[a-z][\w-]*(?:\s|\/?>)/i.test(text)) return false;
+    if (/^\s*(?:sudo|cd|ls|cat|echo|printf|curl|wget|git|npm|pnpm|node|python3?|pip3?|docker|ssh|scp|rm|mv|cp|chmod|systemctl|apt|powershell|pwsh)\b/m.test(text)) return false;
+    if (/(?:=>|==|!=|:=)|^\s*[\w.]+\s*=/m.test(text)) return false;
+
+    const lettersAndSpaces = text.match(/[\p{L}\p{M}\s]/gu)?.length ?? 0;
+    return lettersAndSpaces / text.length >= 0.85
+        && /\p{L}+\s+\p{L}+/u.test(text)
+        && /[.!?]["'’”)]*(?:\s|$)/u.test(text);
+}
+
 export function cleanText(content: string, names: Names, words: [RegExp, string][] = [], state = { saidCode: false }) {
     let t = content.replace(/\r\n/g, "\n");
 
-    // Code blocks: "code skipped" once per answer.
-    t = t.replace(/```[\s\S]*?(```|$)/g, () => {
+    // Unlabelled sentence boxes are drafts, not code. Keep the existing skip
+    // notice once per answer for labelled blocks and anything that looks technical.
+    t = t.replace(/```([\s\S]*?)(?:```|$)/g, (_, body: string) => {
+        if (/^[ \t]*\n/.test(body) && isProseBlock(body.trim())) return `\n${body}\n`;
         if (state.saidCode) return "\n";
         state.saidCode = true;
         return "\nCode skipped.\n";

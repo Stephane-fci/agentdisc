@@ -467,7 +467,7 @@ export default definePlugin({
                     replace: "$self.renderServerIcon($1),"
                 },
                 {
-                    match: /(!\(0,\i\.\i\)\((\i)\.id\)&&\i\.id!==\i\.\i&&)\(0,\i\.jsx\)\(\i\.\i,\{text:\i\.intl\.string\(\i\.t\.\i\),position:"bottom",asContainer:!0,ariaHidden:!0,children:\(0,\i\.jsx\)\(\i\.\i,\{"aria-label":[^}]{0,60},className:\i\.\i,onClick:\(\)=>\{(\i)\(\)\},children:\(0,\i\.jsx\)\(\i\.\i,\{size:"refresh_sm",color:"currentColor"\}\)\}\)\}\)/,
+                    match: /(!(?:\i|\(0,\i\.\i\)\(\i\.id\))&&(\i)\.id!==\i\.\i&&)\(0,\i\.jsx\)\(\i\.\i,\{text:\i\.intl\.string\(\i\.t\.\i\),position:"bottom",asContainer:!0,ariaHidden:!0,children:\(0,\i\.jsx\)\(\i\.\i,\{"aria-label":[^}]{0,60},className:\i\.\i,onClick:\(\)=>\{(\i)\(\)\},children:\(0,\i\.jsx\)\(\i\.\i,\{size:"refresh_sm",color:"currentColor"\}\)\}\)\}\)/,
                     replace: "$self.renderArrows(),$1$self.keepInvite($2.id,$3)"
                 }
             ]

@@ -28,18 +28,10 @@ const logger = new Logger("PanelSwitches");
 const MINIMAL_KEY = "agentdisc-minimal";
 let minimal = false;
 let minimalChannelsVisible = false;
-let tabHeld = false;
-let tabFocus: HTMLElement | null = null;
-
-function releaseTab() {
-    tabHeld = false;
-    tabFocus = null;
-}
 
 function setMinimal(on: boolean) {
     minimal = on;
     minimalChannelsVisible = false;
-    releaseTab();
     try {
         sessionStorage.setItem(MINIMAL_KEY, on ? "1" : "0");
     } catch {
@@ -408,6 +400,11 @@ export function isLeftPanelHidden() {
 }
 
 export function toggleLeftPanel() {
+    if (minimal) {
+        minimalChannelsVisible = !minimalChannelsVisible;
+        apply();
+        return;
+    }
     const s = settings.store;
     const show = isLeftPanelHidden();
     s.hideServerList = !show;
@@ -416,23 +413,6 @@ export function toggleLeftPanel() {
 }
 
 function onKeyDown(e: KeyboardEvent) {
-    if (e.ctrlKey || e.shiftKey || e.altKey || e.metaKey) releaseTab();
-    if (e.code === "Tab" && !e.repeat) {
-        // Let Tab keep its normal focus/composer action, even without an arrow.
-        tabHeld = minimal && !e.ctrlKey && !e.shiftKey && !e.altKey && !e.metaKey;
-        tabFocus = tabHeld && document.activeElement instanceof HTMLElement ? document.activeElement : null;
-    }
-    if (minimal && tabHeld && e.code === "ArrowLeft" && !e.ctrlKey && !e.shiftKey && !e.altKey && !e.metaKey && !e.isComposing) {
-        e.preventDefault();
-        e.stopImmediatePropagation();
-        if (!e.repeat) {
-            minimalChannelsVisible = !minimalChannelsVisible;
-            apply();
-            // Only a completed chord returns focus; plain Tab keeps its behavior.
-            tabFocus?.focus({ preventScroll: true });
-        }
-        return;
-    }
     if (e.code === "F9" && e.ctrlKey && e.shiftKey && !e.altKey && !e.metaKey && !e.repeat) {
         e.preventDefault();
         e.stopImmediatePropagation();
@@ -445,10 +425,6 @@ function onKeyDown(e: KeyboardEvent) {
     e.preventDefault();
     e.stopPropagation();
     settings.store.chatOnly = !settings.store.chatOnly;
-}
-
-function onKeyUp(e: KeyboardEvent) {
-    if (e.code === "Tab") releaseTab();
 }
 
 // The right panel opened when it is closed (Ctrl+J opens the Ideas view there), unless chat
@@ -528,7 +504,6 @@ export default definePlugin({
 
     start() {
         minimalChannelsVisible = false;
-        releaseTab();
         try {
             minimal = sessionStorage.getItem(MINIMAL_KEY) === "1";
         } catch {
@@ -544,10 +519,6 @@ export default definePlugin({
 
         // The shortcut first, so it works even if a lookup below trips.
         document.addEventListener("keydown", onKeyDown, true);
-        document.addEventListener("keyup", onKeyUp, true);
-        // Tab can briefly move focus through Chrome's frame. Clearing on blur
-        // would break the chord from the composer; clicks and other chords end it.
-        document.addEventListener("pointerdown", releaseTab, true);
 
         for (const part of Object.keys(PARTS) as Part[]) lookUp(part);
 
@@ -558,13 +529,10 @@ export default definePlugin({
 
     stop() {
         document.removeEventListener("keydown", onKeyDown, true);
-        document.removeEventListener("keyup", onKeyUp, true);
-        document.removeEventListener("pointerdown", releaseTab, true);
         setSearching(false);
         style?.remove();
         style = null;
         minimal = false;
         minimalChannelsVisible = false;
-        releaseTab();
     }
 });

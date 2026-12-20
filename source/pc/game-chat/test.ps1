@@ -1,7 +1,15 @@
 # Safe on the PC: every child is host.ps1 -ValidateOnly. No windows or tasks open.
 param([string]$HostDirectory = $PSScriptRoot)
 $ErrorActionPreference = 'Stop'
-$hostPath = Join-Path (Resolve-Path -LiteralPath $HostDirectory).Path 'host.ps1'
+$directory = (Resolve-Path -LiteralPath $HostDirectory).Path
+Get-ChildItem -LiteralPath $directory -Filter *.ps1 | ForEach-Object {
+    $tokens = $null
+    $errors = $null
+    [void][System.Management.Automation.Language.Parser]::ParseFile($_.FullName, [ref]$tokens, [ref]$errors)
+    if ($errors) { throw $errors[0] }
+}
+Write-Output 'PASS script syntax'
+$hostPath = Join-Path $directory 'host.ps1'
 $powerShell = Join-Path $env:SystemRoot 'System32\WindowsPowerShell\v1.0\powershell.exe'
 
 function Frame([string]$Json) {
@@ -75,4 +83,4 @@ Check 'oversize' ([BitConverter]::GetBytes([uint32]16385)) $false
 Check 'short header' ([byte[]]@(4, 0)) $false
 Check 'short body' ([byte[]]@(4, 0, 0, 0, 123)) $false
 Check 'invalid UTF8' ([byte[]]@(1, 0, 0, 0, 255)) $false
-Write-Output 'Safe protocol checks passed. No Chrome window or hover worker was opened.'
+Write-Output 'Safe syntax and protocol checks passed. No Chrome window was opened.'

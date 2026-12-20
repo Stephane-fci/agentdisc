@@ -1,7 +1,7 @@
 param([string]$SourceDirectory = $PSScriptRoot)
 $ErrorActionPreference = 'Stop'
 $destination = Join-Path $env:LOCALAPPDATA 'AgentDisc\game-chat'
-$files = @('host.bat', 'host.ps1', 'window.ps1', 'hover.ps1')
+$files = @('host.bat', 'host.ps1', 'window.ps1')
 $source = (Resolve-Path -LiteralPath $SourceDirectory).Path
 foreach ($file in ($files + 'native-host.json')) {
     if (-not (Test-Path -LiteralPath (Join-Path $source $file) -PathType Leaf)) {

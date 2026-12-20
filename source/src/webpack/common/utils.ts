@@ -175,7 +175,8 @@ export const NavigationRouter: t.NavigationRouter = mapMangledModuleLazy("transi
 });
 export const ChannelRouter: t.ChannelRouter = mapMangledModuleLazy('"Thread must have a parent ID."', {
     // Discord dropped the ".preload" call from it on 7 Oct 2026; this word is only in this one.
-    transitionToChannel: filters.byCode("openTextInVoiceIfVoiceChannel"),
+    // Vencord 1542f47f (16 Dec 2026): Discord renamed it again; either word finds it.
+    transitionToChannel: filters.byCode(/openTextInVoiceIfVoiceChannel|"transitionToChannelFromDirectNavigation"/),
     transitionToThread: filters.byCode('"Thread must have a parent ID."')
 });
 

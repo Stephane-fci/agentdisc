@@ -153,3 +153,38 @@ test("Chinese text counts three times per character for the tripwire", () => {
     assert.equal(mod.spokenWeight("abc"), 3);
     assert.equal(mod.spokenWeight("你好a"), 7);
 });
+
+// Speech to text for the microphone in the message box.
+const recording = (over = {}) => new Request("https://voice.test/write", { method: "POST", headers: { Authorization: `Bearer ${PASS}`, Origin: "https://discord.com", "Content-Type": "audio/ogg; codecs=opus", ...over.headers }, body: over.body ?? new Uint8Array([79, 103, 103, 83, 0, 255]) });
+
+test("a recording comes back as text, with the names sent along and nothing kept or charged", async () => {
+    calls = [];
+    const env = makeEnv(); const asked = [];
+    env.WORDS = "Anna, Zoe";
+    env.AI = { run: async (model, ask) => { asked.push([model, ask]); return { text: " Ask Anna. ", transcription_info: { duration: 2.5, language: "en" } }; } };
+    const res = await worker.fetch(recording(), env);
+    assert.equal(res.status, 200);
+    assert.deepEqual(await res.json(), { text: "Ask Anna.", seconds: 2.5, language: "en" });
+    assert.equal(res.headers.get("Access-Control-Allow-Origin"), "https://discord.com");
+    assert.equal(asked.length, 1);
+    assert.deepEqual(Buffer.from(asked[0][1].audio, "base64"), Buffer.from([79, 103, 103, 83, 0, 255]));
+    assert.equal(asked[0][1].initial_prompt, "Anna, Zoe");
+    assert.equal(env.kv.size + env.store.size + calls.length, 0);
+});
+
+test("a recording without the pass, of another kind, empty or too big never reaches the model", async () => {
+    const env = makeEnv(); env.AI = { run: async () => assert.fail("asked the model") };
+    assert.equal((await worker.fetch(recording({ headers: { Authorization: "Bearer not-the-real-pass-0123456789" } }), env)).status, 401);
+    assert.equal((await worker.fetch(recording({ headers: { "Content-Type": "text/plain" } }), env)).status, 400);
+    assert.equal((await worker.fetch(recording({ body: new Uint8Array() }), env)).status, 400);
+    assert.equal((await worker.fetch(recording({ headers: { "Content-Length": String(mod.MAX_RECORDING_BYTES + 1) } }), env)).status, 413);
+});
+
+test("one busy moment is tried again, a second failure is said plainly", async () => {
+    const env = makeEnv(); let n = 0;
+    env.AI = { run: async () => { if (++n === 1) throw new Error("capacity"); return { text: "ok" }; } };
+    assert.equal((await (await worker.fetch(recording(), env)).json()).text, "ok");
+    env.AI = { run: async () => { n++; throw new Error("capacity"); } }; n = 0;
+    const res = await worker.fetch(recording(), env);
+    assert.equal(res.status, 502); assert.equal((await res.json()).error, "write-failed"); assert.equal(n, 2);
+});

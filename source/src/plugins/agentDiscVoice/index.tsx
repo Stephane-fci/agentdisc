@@ -15,6 +15,8 @@ import { createRoot, Menu, useEffect, useState } from "@webpack/common";
 
 import { agentName, answerText, isCard } from "./answer";
 import { startClickToRead, stopClickToRead } from "./clickToRead";
+import { restoreDictation, stopDictation } from "./dictate";
+import { DictateBar, dictateButton, MicIcon } from "./DictateBar";
 import { duckWhen, setDuck } from "./duck";
 import { startKeys, stopKeys } from "./keys";
 import { PlayBar, Spinner } from "./PlayBar";
@@ -64,6 +66,12 @@ const settings = definePluginSettings({
         type: OptionType.BOOLEAN,
         description: "Turn YouTube tabs down while the voice reads, and back up after",
         default: true
+    },
+    // On his computer he dictates with Wispr Flow, so the microphone is there only on the phone.
+    dictation: {
+        type: OptionType.BOOLEAN,
+        description: "A microphone in the message box: talk, and your words are sent as your message",
+        default: IS_USERSCRIPT
     },
     service: {
         type: OptionType.STRING,
@@ -157,7 +165,7 @@ let host: HTMLDivElement | null = null;
 
 export default definePlugin({
     name: "AgentDiscVoice",
-    description: "Reads any message aloud in an AI voice: a small play button beside the name, a play bar above the message box.",
+    description: "Reads any message aloud in an AI voice: a small play button beside the name, a play bar above the message box. On the phone, a microphone in the message box writes down what you say and sends it.",
     // The play button sits in the message header through this helper.
     dependencies: ["MessageDecorationsAPI"],
     authors: [{ name: "Steph", id: 0n }],
@@ -167,6 +175,14 @@ export default definePlugin({
 
     contextMenus: {
         "message": messageMenu
+    },
+
+    chatBarButton: {
+        icon: () => <MicIcon />,
+        render: dictateButton(() => {
+            const { dictation, service } = settings.use(["dictation", "service"]);
+            return dictation && service.trim() || null;
+        })
     },
 
     // The "Read aloud" group of the AgentDisc button menu.
@@ -188,7 +204,8 @@ export default definePlugin({
         host.id = "agentdisc-voice-root";
         (document.body ?? document.documentElement).append(host);
         root = createRoot(host);
-        root.render(<ErrorBoundary noop><PlayBar /></ErrorBoundary>);
+        root.render(<><ErrorBoundary noop><PlayBar /></ErrorBoundary><ErrorBoundary noop><DictateBar /></ErrorBoundary></>);
+        void restoreDictation(settings.store.service);
     },
 
     stop() {
@@ -197,6 +214,7 @@ export default definePlugin({
         stopKeys();
         setDuck(false);
         close();
+        stopDictation();
         root?.unmount();
         root = null;
         host?.remove();

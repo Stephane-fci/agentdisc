@@ -13,7 +13,7 @@ Follow the steps in order. Each step says who does it: you (commands) or your hu
 
 ## Before you start
 
-Your human needs: a computer with Google Chrome (Microsoft Edge or Brave also work; Firefox and the Discord desktop app do not, AgentDisc runs on Discord in the browser at https://discord.com/app), a Google account, and a free Cloudflare account. You need Node.js 22 or newer where you run the commands. Plan about 20 minutes, of which about 5 minutes are clicks by your human.
+Your human needs: a computer with Google Chrome (Microsoft Edge or Brave also work; the Discord desktop app does not, AgentDisc runs on Discord in the browser at https://discord.com/app; for an Android phone, see "On an Android phone" below), a Google account, and a free Cloudflare account. You need Node.js 22 or newer where you run the commands. Plan about 20 minutes, of which about 5 minutes are clicks by your human.
 
 Two secrets are made during setup: the Google voice key and a private pass between the app and the voice service. Never print them, paste them in a chat, put them in a log, or save them anywhere except the two places this guide names: the Google key goes only into Cloudflare as a secret, and the pass goes only into the app folder (`extension/dist/voice-pass.json`) on your human's computer, while Cloudflare keeps just its fingerprint.
 
@@ -61,6 +61,16 @@ Copy the whole `extension` folder, now holding `dist/voice-pass.json`, to a last
 - Ask which keyboard they use. AZERTY (French): nothing to do, Alt with Z, Q, S and D moves between channels. QWERTY: in the settings (Ctrl and comma), AgentDisc, Plugins, cog on LeftHandKeys, choose "W A S D (QWERTY keyboard)", then refresh Discord.
 
 Then give your human the short tour in `WHAT-AGENTDISC-DOES.md`.
+
+## On an Android phone (your human, about 5 minutes)
+
+1. Install Firefox from the Play Store, open its menu, Extensions, and add Violentmonkey.
+2. In Firefox, open https://github.com/Stephane-fci/agentdisc/releases/latest/download/AgentDisc.user.js and press Install on the page that appears. Violentmonkey then fetches each new AgentDisc release by itself.
+3. Open https://discord.com/humans.txt?agentdisc in Firefox, open the menu and tap "Add app to Home screen". The AgentDisc icon opens Discord like an app, without the address bar.
+4. Open it and sign in to Discord. Hold the phone sideways: AgentDisc shows the computer's layout.
+5. For the voice and the microphone: AgentDisc's settings, Plugins, the cog on AgentDiscVoice; put in the service address from step 2 and the pass from `extension/dist/voice-pass.json`. The microphone needs a voice service deployed from this release or later.
+
+Not on the phone: the game window, turning YouTube down while the voice reads, the mission board, the Today timer and the blue colour of a bookmark (an agent's next check).
 
 ## Later changes
 

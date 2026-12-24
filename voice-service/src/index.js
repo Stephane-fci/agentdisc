@@ -1,13 +1,17 @@
+import { Buffer } from "node:buffer";
 import { DurableObject } from "cloudflare:workers";
 
 // AgentDisc voice: turns a piece of a Discord message into speech with
-// Google's Gemini voice, for the AgentDisc extension.
+// Google's Gemini voice, for the AgentDisc extension. It also writes down what you say into the
+// microphone of the phone version (Cloudflare's own Whisper); a recording is never kept here.
 // Holds the voice key, accepts only requests carrying the private pass, keeps
 // each finished piece's audio for 30 days so a replay costs nothing, and stops
 // making new audio past a daily spending tripwire.
 
-export const VERSION = "1.1.0";
+export const VERSION = "1.2.0";
 export const MODEL = "gemini-3.8-flash-tts";
+const LISTEN_MODEL = "@cf/openai/whisper-large-v3-turbo";
+export const MAX_RECORDING_BYTES = 24 * 1024 * 1024; // Hours of speech at the size the app records.
 const GEMINI_URL = `https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`;
 
 const ALLOWED_ORIGINS = new Set([
@@ -52,6 +56,10 @@ export default {
             if (request.method === "POST" && url.pathname === "/speak") {
                 if (!(await passOk(request, env))) return json({ error: "pass-refused" }, 401, cors);
                 return await speak(request, env, cors);
+            }
+            if (request.method === "POST" && url.pathname === "/write") {
+                if (!(await passOk(request, env))) return json({ error: "pass-refused" }, 401, cors);
+                return await write(request, env, cors);
             }
             const saved = url.pathname.match(/^\/saved\/([0-9a-f]{64})$/);
             if (request.method === "PUT" && saved) {
@@ -128,6 +136,23 @@ async function passOk(request, env) {
     const m = auth.match(/^Bearer (\S{20,200})$/);
     if (!m || !env.PASS_SHA256) return false;
     return sameText(await sha256Hex(m[1]), String(env.PASS_SHA256).trim().toLowerCase());
+}
+
+// Speech to text: the body is one recording, the answer its words. The names you use often can go in
+// the WORDS setting (one normal sentence that holds them), so the model spells them right. One second try covers a busy moment.
+async function write(request, env, cors) {
+    if (!/^audio\/(ogg|webm|mp4|mpeg|wav)\b/.test(request.headers.get("Content-Type") ?? "")) return json({ error: "bad-request", message: "Send one recording." }, 400, cors);
+    if (Number(request.headers.get("Content-Length")) > MAX_RECORDING_BYTES) return json({ error: "too-big" }, 413, cors);
+    const bytes = await request.arrayBuffer();
+    if (!bytes.byteLength) return json({ error: "bad-request", message: "Empty recording." }, 400, cors);
+    if (bytes.byteLength > MAX_RECORDING_BYTES) return json({ error: "too-big" }, 413, cors);
+    const ask = { audio: Buffer.from(bytes).toString("base64"), task: "transcribe", vad_filter: true, ...(env.WORDS ? { initial_prompt: env.WORDS } : {}) };
+    let answer, problem;
+    for (let i = 0; i < 2 && !answer; i++) {
+        try { answer = await env.AI.run(LISTEN_MODEL, ask); } catch (e) { problem = e; }
+    }
+    if (!answer) return json({ error: "write-failed", message: String(problem?.message ?? problem).slice(0, 200) }, 502, cors);
+    return json({ text: String(answer.text ?? "").trim(), seconds: answer.transcription_info?.duration ?? null, language: answer.transcription_info?.language ?? null }, 200, cors);
 }
 
 // The saved copy's name: the same text in the same voice and model always gets the same name.

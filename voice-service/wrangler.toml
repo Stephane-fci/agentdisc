@@ -2,11 +2,18 @@
 name = "agentdisc-voice"
 main = "src/index.js"
 compatibility_date = "2026-09-15"
+compatibility_flags = ["nodejs_compat"]
 workers_dev = true
 
 [vars]
 # New audio stops for the day once this many US dollars are spent (resets at midnight UTC).
 DAILY_LIMIT_USD = "5"
+# For the phone's microphone: one normal, well punctuated sentence with the names you say often, so they are spelled right.
+# WORDS = "Okay Anna, please ask Zoe about the Northwind invoice."
+
+# Speech to text for the phone's microphone (Cloudflare's own Whisper: about 200 minutes a day free).
+[ai]
+binding = "AI"
 
 [[kv_namespaces]]
 binding = "VOICE"

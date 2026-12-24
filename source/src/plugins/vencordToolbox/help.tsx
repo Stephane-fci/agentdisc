@@ -38,7 +38,7 @@ const BUTTONS: [string, string][] = [
     ["Magnifier with lines", "Channel bar: find a channel"],
     ["Chain link", "Channel bar: every link posted in this channel and its threads"],
     ["Three panel icons", "Channel bar: fold or open the server list alone, the whole left panel, and the right panel"],
-    ["Game window", "Between the left and right panel buttons: open this channel in a compact window over the game, transparent when idle and clearer under the mouse (Windows helper required)"],
+    ["Game window", "Between the left and right panel buttons: open this channel in a compact window that stays over the game (Windows helper required; not on the phone)"],
     ["Inbox, help, AgentDisc", "Channel bar, at its end: Discord's inbox and help, and every AgentDisc switch and setting"],
     ["# of a channel", "At the top, or in the channel list: turns into a link icon under the mouse; a click copies the link of that channel"],
     ["Link icon on a message", "In the bar that shows on hover: copy the link of that message"],
@@ -53,7 +53,8 @@ const BUTTONS: [string, string][] = [
     ["Map", "Right panel, Connections: channels (purple) and threads (orange) linked with this channel, both ways; drag dots, zoom with the wheel, click a dot to open it; tick boxes for channels, threads and names"],
     ["Right panel edge", "Drag it to make the right panel wider or narrower"],
     ["Calendar above the members", "The days you wrote here; click a marked day to open its first message"],
-    ["Play button on a message", "Read it aloud; the words light up as they are read"]
+    ["Play button on a message", "Read it aloud; the words light up as they are read"],
+    ["Microphone in the message box", "On the phone: talk instead of typing. Tap it, talk as long as you want, tap the blue arrow, and your words are sent as your message"]
 ];
 
 function Rows({ rows }: { rows: [string, string][]; }) {

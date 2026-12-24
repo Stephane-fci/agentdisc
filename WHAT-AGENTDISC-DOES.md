@@ -92,6 +92,14 @@ While it reads, a player sits inside the channel bar, between the channel name a
 
 Links are read as "a link to" plus the site, and code blocks are skipped. Playing the same message again is free for 30 days. If the voice is not set up or not answering, Chrome's own voice reads instead.
 
+## On your phone
+
+AgentDisc also runs on an Android phone, in Firefox, and opens like an app from its own icon, without the address bar, in the channel you left. It has the same look as on the computer, so hold the phone sideways. The read-aloud voice works there too.
+
+The phone has one thing more: a microphone in the message box, for talking instead of typing. Tap it and talk as long as you want; a strip shows the time and a dot that moves with your voice. Tap the blue arrow and your words are written down and sent as your own message; the sound itself is kept nowhere. The cross throws it away, and asks once when you talked for more than ten seconds. If the connection fails, what you said stays on the phone with a "Try again" button. It needs the voice service, like the read-aloud voice.
+
+The game window, the mission board, the Today timer, the blue bookmarks and the turning down of YouTube stay on the computer.
+
 ## Typing signs
 
 Three moving dots, with the small photos of who is typing, appear beside every channel and every thread where someone is writing, so you see at a glance which agent is working. When a channel's threads are busy, the channel itself shows a small thread sign with the number of busy threads; hover it to see their names. When a channel's threads are folded away, the photos and dots of whoever is typing in them move onto the channel line, just right of the thread sign. The red mention badge sits before the dots, so the dots always line up on the right.
@@ -110,7 +118,7 @@ Ctrl+Alt+F switches "chat only" on and off: it hides the server list, channel li
 
 Ctrl+Shift+F9 switches the minimal game window on and off. Only the chat and message box remain, and moving the mouse to the left edge opens nothing. This mode stays in this tab after a reload; other windows and saved panel choices stay as they are. Add `#agentdisc-minimal` to a Discord channel address to start in this mode. The marker is removed after opening, so the shortcut can switch the mode off and keep it off after a reload.
 
-The game-window button between the left and right panel buttons opens the current channel in a separate compact Chrome window with minimal mode already on. On Windows, AgentDisc's game chat helper keeps it above the game, about 55% opaque when idle and 90% under the mouse. Close it and click the button to open another. Normal Chrome and its drafts stay as they are. The Windows helper is installed with AgentDisc's Windows update; if it is missing, the button shows a notice instead of opening an ordinary popup.
+The game-window button between the left and right panel buttons opens the current channel in a separate compact Chrome window with minimal mode already on. On Windows, AgentDisc's game chat helper keeps it above the game, always solid. Shift with the left arrow shows the channels in it, and hides them again. Close it and click the button to open another. Normal Chrome and its drafts stay as they are. The Windows helper is installed with AgentDisc's Windows update; if it is missing, the button shows a notice instead of opening an ordinary popup.
 
 ## Theme
 

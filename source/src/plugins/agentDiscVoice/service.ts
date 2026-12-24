@@ -31,6 +31,8 @@ export class ServiceError extends Error {
 
 export async function loadPass() {
     pass = (await DataStore.get<string>(PASS_KEY)) ?? null;
+    // The phone version has no folder beside it to look in.
+    if (IS_USERSCRIPT) return Boolean(pass);
     // The setup file beside the app on this computer (dist/voice-pass.json):
     // {"service": "https://...workers.dev", "pass": "..."}. The address fills an empty
     // setting; the pass is taken into this browser's storage once.
@@ -99,6 +101,24 @@ export async function makeSpeech(service: string, text: string, voice: string, s
     const type = res.headers.get("Content-Type") ?? "";
     const sound = type.startsWith("audio/wav") ? fromWav(bytes) : await unpackOpus(bytes);
     return { sound, source, key };
+}
+
+// What he said, written down. The service keeps nothing of the recording.
+export async function writeDown(service: string, recording: Blob): Promise<string> {
+    if (!pass) throw new ServiceError("The voice pass is missing.", "no-pass");
+    let res: Response;
+    try {
+        res = await fetch(service.replace(/\/+$/, "") + "/write", {
+            method: "POST",
+            headers: { "Content-Type": recording.type, "Authorization": `Bearer ${pass}` },
+            body: recording,
+        });
+    } catch {
+        throw new ServiceError("No connection to the voice service.", "down");
+    }
+    if (res.status === 401) throw new ServiceError("The voice service refused the pass.", "pass-refused");
+    if (!res.ok) throw new ServiceError("The voice service could not write it down.", "voice-failed");
+    return String((await res.json()).text ?? "").trim();
 }
 
 // After a new piece plays, keep a small copy in the service's store for 30 days.

@@ -294,7 +294,7 @@ function PanelButtons() {
             {channelId && <LinksButton channelId={channelId} guildId={guildId} />}
             <HeaderBarIcon className="vc-toolbox-btn" onClick={toggleServerList} tooltip={serversShown ? "Hide servers" : "Show servers"} icon={ServersIcon} selected={serversShown} />
             <HeaderBarIcon className="vc-toolbox-btn" onClick={toggleLeftPanel} tooltip={leftShown ? "Hide the left panel (Shift + ←)" : "Show the left panel (Shift + ←)"} icon={LeftPanelIcon} selected={leftShown} />
-            <GameChatButton HeaderIcon={HeaderBarIcon} />
+            {!IS_USERSCRIPT && <GameChatButton HeaderIcon={HeaderBarIcon} />}
             {channelType != null && !NO_MEMBER_LIST.has(channelType) && (
                 <HeaderBarIcon className="vc-toolbox-btn" onClick={toggleMembers} tooltip={membersShown ? "Hide the right panel (Shift + →)" : "Show the right panel (Shift + →)"} icon={MembersIcon} selected={membersShown} />
             )}

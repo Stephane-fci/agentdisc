@@ -46,11 +46,16 @@ function removeSlots(keep?: HTMLElement | null) {
     for (const el of document.querySelectorAll<HTMLElement>(`.${SLOT}`)) if (el !== keep) el.remove();
 }
 
-function overMessageBox(): React.CSSProperties {
-    const boxes = [...document.querySelectorAll<HTMLElement>('[class*="channelTextArea_"]')]
+// Where Discord's message box is on screen, the widest one when there are two.
+export function messageBox(): DOMRect | undefined {
+    return [...document.querySelectorAll<HTMLElement>('[class*="channelTextArea_"]')]
         .map(b => b.getBoundingClientRect())
-        .filter(r => r.width > 200 && r.height > 0);
-    const r = boxes.sort((a, b) => b.width - a.width)[0];
+        .filter(r => r.width > 200 && r.height > 0)
+        .sort((a, b) => b.width - a.width)[0];
+}
+
+function overMessageBox(): React.CSSProperties {
+    const r = messageBox();
     return r
         ? { left: r.left, width: r.width, bottom: window.innerHeight - r.top + 6 }
         : { left: "50%", width: "min(640px, 90vw)", bottom: 90, transform: "translateX(-50%)" };

@@ -798,6 +798,17 @@
     filter: hue-rotate(230deg) saturate(1.4);
 }
 
+/* On a phone this movement alone kept a processor core busy (24 Dec 2026), so the bar stands still there. */
+@media (pointer: coarse) {
+    .agentdisc-busy::before,
+    .agentdisc-busy-fill::after,
+    .agentdisc-busy-flames,
+    .agentdisc-busy-flames::before,
+    .agentdisc-busy-flames::after {
+        animation: none;
+    }
+}
+
 @keyframes agentdisc-busy-flicker {
     from { opacity: 0.55; transform: scaleY(0.85); }
     to { opacity: 1; transform: scaleY(1.1); }

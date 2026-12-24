@@ -8,6 +8,16 @@ import { ReactDOM, useEffect, useState } from "@webpack/common";
 
 import { close, getView, nextRate, PlayerView, skip, subscribe, togglePlay,userSeek } from "./player";
 
+// Our buttons that lie among Discord's own parts take a finger's press themselves, as it lifts. Discord
+// answers a touch first: on a message it puts its small toolbar under the finger, in the message box it
+// opens the keyboard, and the press would land there (24 Dec: a thumbs up instead of the voice).
+export function press(fn: () => void) {
+    return {
+        onPointerUp: (e: React.PointerEvent) => { if (e.pointerType === "touch") fn(); },
+        onTouchEnd: (e: React.TouchEvent) => e.preventDefault()
+    };
+}
+
 // The play bar: one bar floating just above the message box, drawn outside Discord's
 // screens so it stays when the channel changes and whatever panels are hidden.
 
@@ -20,8 +30,10 @@ function usePlayer(): PlayerView {
 // Sits inside the channel's top bar as one of its parts, between the channel name and its
 // buttons, so it never covers them (Stephane, 2 Oct: "embedded inside because sometimes it
 // hides buttons that are behind it"). When the top bar is hidden or too narrow, it floats
-// over the message box; bottom centre when there is neither.
+// over the message box; bottom centre when there is neither. On a phone the top bar holds the way to
+// the channels, so there it always floats.
 const MIN_WIDTH = 300;
+const PHONE = "(max-width: 600px)";
 const SLOT = "agentdisc-voice-slot";
 
 function topBarSlot(): HTMLElement | null {
@@ -67,7 +79,7 @@ function usePlace() {
     const [place, setPlace] = useState<Place>({ slot: null, style: {} });
     useEffect(() => {
         const update = () => {
-            let slot = topBarSlot();
+            let slot = matchMedia(PHONE).matches ? null : topBarSlot();
             // Too little room once inside: give the space back and float instead.
             if (slot && slot.getBoundingClientRect().width < MIN_WIDTH) slot = null;
             removeSlots(slot);

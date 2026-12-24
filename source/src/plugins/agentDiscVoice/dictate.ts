@@ -109,6 +109,8 @@ export async function startDictation(channelId: string, address: string) {
     words = "";
     answering = undefined;
     set({ step: "starting", channelId, since: 0, note: "", kept: false });
+    // Nobody types while he talks; on the phone this puts the keyboard away.
+    (document.activeElement as HTMLElement | null)?.blur();
     if (getView().playing) togglePlay();
     if (!hasPass() && !await loadPass()) {
         if (mine === turn) set({ step: "failed", note: "The voice pass is missing. It goes into AgentDisc's voice settings." });

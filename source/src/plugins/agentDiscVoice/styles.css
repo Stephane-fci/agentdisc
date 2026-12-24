@@ -269,3 +269,48 @@ html.agentdisc-word-hover * {
 .agentdisc-dictate-note {
     font-size: 14px;
 }
+
+/* A finger needs more room than the small play button shows. */
+@media (pointer: coarse) {
+    .agentdisc-voice-play {
+        position: relative;
+    }
+
+    .agentdisc-voice-play::after {
+        content: "";
+        position: absolute;
+        inset: -10px -10px -10px -5px;
+    }
+}
+
+/* On a phone the play bar floats over the message box, all of it within reach of a thumb. */
+@media (width <= 600px) {
+    .agentdisc-voice-bar {
+        min-height: 48px;
+        padding: 0 6px;
+    }
+
+    .agentdisc-voice-row {
+        gap: 4px;
+    }
+
+    .agentdisc-voice-agent {
+        display: none;
+    }
+
+    .agentdisc-voice-btn {
+        height: 36px;
+        min-width: 36px;
+        padding: 0 3px;
+        justify-content: center;
+    }
+
+    .agentdisc-voice-main {
+        width: 36px;
+    }
+
+    .agentdisc-voice-note {
+        top: auto;
+        bottom: calc(100% + 4px);
+    }
+}

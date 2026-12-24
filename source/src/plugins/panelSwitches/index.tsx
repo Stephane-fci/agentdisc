@@ -51,9 +51,7 @@ const PARTS = {
     notice: ["notice", "colorDefault", "closeButton"],
     promoNotice: ["notice", "noticeContent", "noticeText", "closeButton"],
     serverHeader: ["container", "header", "headerContent", "guildDropdown", "inviteButton"],
-    serverItems: ["listItem", "tutorialContainer", "iconBadge", "unavailableBadge"],
-    // The APP tag beside a bot's name, wherever it shows; the forum's OP tag shares its look.
-    botTag: ["botTag", "botTagOP", "botTagRegular"]
+    serverItems: ["listItem", "tutorialContainer", "iconBadge", "unavailableBadge"]
 } as const;
 
 // The buttons at the right of the message box, by Discord's own names for them. Send
@@ -180,7 +178,7 @@ export function isHidden(panel: Panel) {
 
 function buildCss() {
     const rules: string[] = [];
-    const { layout: L, topBar: T, chat: C, notice: N, promoNotice: P, serverHeader: H, serverItems: S, botTag: B } = classes;
+    const { layout: L, topBar: T, chat: C, notice: N, promoNotice: P, serverHeader: H, serverItems: S } = classes;
     const sel = (cls: string | undefined) => cls?.split(" ").map(c => "." + c).join("") ?? null;
 
     if (L) {
@@ -252,7 +250,8 @@ function buildCss() {
         rules.push(`${item}:has([data-list-item-id="guildsnav___create-join-button"]),${item}:has([data-list-item-id="guildsnav___guild-discover-button"]){display:none!important}`);
     }
     if (s.hideMessageButtons) rules.push(".vc-message-button{display:none!important}");
-    if (s.hideAppTag && B) rules.push(`${sel(B.botTag.split(" ")[0])}:not(${sel(B.botTagOP.split(" ")[0])}){display:none!important}`);
+    // The APP tag beside a bot's name, wherever it shows; the forum's OP tag shares its look and stays.
+    if (s.hideAppTag) rules.push('[class*="botTag_"]:not([class*="botTagOP_"]){display:none!important}');
 
     if (minimal) {
         rules.push(

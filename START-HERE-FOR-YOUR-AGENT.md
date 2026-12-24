@@ -66,8 +66,8 @@ Then give your human the short tour in `WHAT-AGENTDISC-DOES.md`.
 
 1. Install Firefox from the Play Store, open its menu, Extensions, and add Violentmonkey.
 2. In Firefox, open https://github.com/Stephane-fci/agentdisc/releases/latest/download/AgentDisc.user.js and press Install on the page that appears. Violentmonkey then fetches each new AgentDisc release by itself.
-3. Open https://discord.com/humans.txt?agentdisc in Firefox, open the menu and tap "Add app to Home screen". The AgentDisc icon opens Discord like an app, without the address bar.
-4. Open it and sign in to Discord. Hold the phone sideways: AgentDisc shows the computer's layout.
+3. Open https://discord.com/humans.txt?agentdisc in Firefox, open the menu, tap More, then "Add app to Home screen". The AgentDisc icon opens Discord like an app, without the address bar.
+4. Open it and sign in to Discord.
 5. For the voice and the microphone: AgentDisc's settings, Plugins, the cog on AgentDiscVoice; put in the service address from step 2 and the pass from `extension/dist/voice-pass.json`. The microphone needs a voice service deployed from this release or later.
 
 Not on the phone: the game window, turning YouTube down while the voice reads, the mission board, the Today timer and the blue colour of a bookmark (an agent's next check).

@@ -8,7 +8,7 @@ import { ChatBarButton, ChatBarButtonFactory } from "@api/ChatButtons";
 import { ChannelStore, SelectedChannelStore, useEffect, useState } from "@webpack/common";
 
 import { Dictation, dropDictation, finishDictation, getDictation, getLevel, onDictation, retryDictation, startDictation } from "./dictate";
-import { messageBox, Spinner } from "./PlayBar";
+import { messageBox, press, Spinner } from "./PlayBar";
 
 // While he talks, one strip covers the message box: throw away on the left, the time and his
 // voice in the middle, send on the right, where the microphone was. Something that did not go
@@ -30,8 +30,9 @@ export function dictateButton(address: () => string | null): ChatBarButtonFactor
     return function DictateButton({ isAnyChat, channel }) {
         const service = address();
         if (!isAnyChat || !service) return null;
+        const start = () => void startDictation(channel.id, service);
         return (
-            <ChatBarButton tooltip="Talk instead of typing" onClick={() => void startDictation(channel.id, service)}>
+            <ChatBarButton tooltip="Talk instead of typing" onClick={start} buttonProps={press(start)}>
                 <MicIcon />
             </ChatBarButton>
         );

@@ -19,7 +19,7 @@ import { restoreDictation, stopDictation } from "./dictate";
 import { DictateBar, dictateButton, MicIcon } from "./DictateBar";
 import { duckWhen, setDuck } from "./duck";
 import { startKeys, stopKeys } from "./keys";
-import { PlayBar, Spinner } from "./PlayBar";
+import { PlayBar, press, Spinner } from "./PlayBar";
 import { close, getView, play, subscribe, togglePlay } from "./player";
 import { hasPass, loadPass, savePass, setServiceFound } from "./service";
 import managedStyle from "./styles.css?managed";
@@ -134,6 +134,7 @@ function PlayButton({ message }: { message: Message; }) {
     const mine = v.open && v.key === message.id;
     const loading = mine && v.waiting && v.playing;
     const playing = mine && v.playing && !v.waiting;
+    const go = () => mine ? togglePlay() : readAloud(message);
     return (
         <button
             type="button"
@@ -142,9 +143,9 @@ function PlayButton({ message }: { message: Message; }) {
             title={loading ? "Loading the voice…" : playing ? "Pause" : "Read aloud"}
             onClick={e => {
                 e.stopPropagation();
-                if (mine) togglePlay();
-                else readAloud(message);
+                go();
             }}
+            {...press(go)}
         >
             {loading ? <Spinner size={12} /> : playing ? <PauseIcon /> : <PlayIcon />}
         </button>

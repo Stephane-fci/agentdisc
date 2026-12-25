@@ -9,7 +9,29 @@
 
 import icon from "file://icon-512.png?base64";
 
-// 1. Getting onto the home screen. Firefox leaves its address bar away only for a site whose page
+// 1. Getting into Discord at all. Violentmonkey lets this script into Discord's own page with a pass that it
+// reads as the page arrives, if it has this script ready by then. After five idle minutes it has to make the
+// script ready anew, and a page that Firefox takes from its own store is there before that: whenever the phone
+// had closed the app to make room, and at many a fresh opening. Then the pass is missed, the script runs beside
+// the page and cannot reach Discord: nothing of AgentDisc to be seen (25 Dec 2026). Such a page is loaded once
+// more, and by then all is ready. Never twice within a minute, in case that does not help.
+declare const GM_info: { injectInto?: "page" | "content"; };
+
+function besideThePage() {
+    const { sessionStorage: kept } = window;
+    if (GM_info.injectInto !== "content" || Date.now() - Number(kept.getItem("AgentDisc_again")) < 60_000) return false;
+    const here = location.href; // Discord alone may move to the friends list meanwhile
+    // Discord is asked first: a phone just woken, or without a connection, would show Firefox's error page
+    const again = () => window.fetch(location.origin + "/humans.txt", { cache: "no-store" }).then(() => {
+        kept.setItem("AgentDisc_again", String(Date.now()));
+        history.replaceState(null, "", here);
+        location.reload();
+    }, () => setTimeout(again, 2000));
+    again();
+    return true;
+}
+
+// 2. Getting onto the home screen. Firefox leaves its address bar away only for a site whose page
 // describes itself as an app. Discord's own pages refuse any such description but Discord's; its
 // plain text pages have no rule against it. So the app is put on the home screen from
 // https://discord.com/humans.txt?agentdisc and opens on Discord. It starts at the sign-in address:
@@ -38,7 +60,7 @@ function show() {
     document.close();
 }
 
-// 2. Opening where he left it, like an app. Discord's web page always starts on the friends list, and
+// 3. Opening where he left it, like an app. Discord's web page always starts on the friends list, and
 // the phone closes an app it needs the room of. Discord hides localStorage later on, so it is taken here.
 function whereHeLeft() {
     const { localStorage: kept } = window;
@@ -48,7 +70,7 @@ function whereHeLeft() {
     });
 }
 
-// 3. The keyboard. Firefox lays it over the page, so the message box he writes in lies behind it until
+// 4. The keyboard. Firefox lays it over the page, so the message box he writes in lies behind it until
 // the first letter. With this the page gets smaller instead, and everything stays in view above it.
 function aboveKeyboard() {
     new MutationObserver((_, seen) => {
@@ -63,8 +85,11 @@ if (IS_USERSCRIPT) {
     if (location.pathname === "/humans.txt" && location.search === "?agentdisc") {
         if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", show, { once: true });
         else show();
-    } else if (/Android/.test(navigator.userAgent)) {
-        whereHeLeft();
-        aboveKeyboard();
+    } else {
+        if (besideThePage()) throw new Error("AgentDisc: this page is loaded once more, over the internet"); // nothing below may run
+        if (/Android/.test(navigator.userAgent)) {
+            whereHeLeft();
+            aboveKeyboard();
+        }
     }
 }

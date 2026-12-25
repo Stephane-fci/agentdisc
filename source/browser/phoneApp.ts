@@ -14,17 +14,18 @@ import icon from "file://icon-512.png?base64";
 // script ready anew, and a page that Firefox takes from its own store is there before that: whenever the phone
 // had closed the app to make room, and at many a fresh opening. Then the pass is missed, the script runs beside
 // the page and cannot reach Discord: nothing of AgentDisc to be seen (25 Dec 2026). Such a page is loaded once
-// more, and by then all is ready. Never twice within a minute, in case that does not help.
+// more, and by then all is ready. If that did not help either, the page stays as it is: there is never a third load.
 declare const GM_info: { injectInto?: "page" | "content"; };
 
 function besideThePage() {
-    const { sessionStorage: kept } = window;
-    if (GM_info.injectInto !== "content" || Date.now() - Number(kept.getItem("AgentDisc_again")) < 60_000) return false;
-    const here = location.href; // Discord alone may move to the friends list meanwhile
+    const { sessionStorage: kept } = window, here = location.href, mark = "AgentDisc_again " + here;
+    const second = Date.now() - Number(kept.getItem(mark)) < 60_000;
+    kept.removeItem(mark); // it stands for one load only: the phone may close the app again right away
+    if (GM_info.injectInto !== "content" || second) return false;
     // Discord is asked first: a phone just woken, or without a connection, would show Firefox's error page
     const again = () => window.fetch(location.origin + "/humans.txt", { cache: "no-store" }).then(() => {
-        kept.setItem("AgentDisc_again", String(Date.now()));
-        history.replaceState(null, "", here);
+        kept.setItem(mark, String(Date.now()));
+        history.replaceState(null, "", here); // Discord alone may have moved to the friends list meanwhile
         location.reload();
     }, () => setTimeout(again, 2000));
     again();

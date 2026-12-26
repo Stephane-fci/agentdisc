@@ -67,4 +67,5 @@ function GM_fetch(url, opt) {
         GM_xmlhttpRequest(options);
     });
 }
-export const fetch = GM_fetch;
+// Where phoneApp.ts has brought Discord in itself, the script manager's own way out is gone, and no rule of the page is in the way
+export const fetch = (url, opt) => document.contentType === "text/plain" ? window.fetch(url, opt) : GM_fetch(url, opt);

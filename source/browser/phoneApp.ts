@@ -9,26 +9,51 @@
 
 import icon from "file://icon-512.png?base64";
 
-// 1. Getting into Discord at all. Violentmonkey lets this script into Discord's own page with a pass that it
-// reads as the page arrives, if it has this script ready by then. After five idle minutes it has to make the
-// script ready anew, and a page that Firefox takes from its own store is there before that: whenever the phone
-// had closed the app to make room, and at many a fresh opening. Then the pass is missed, the script runs beside
-// the page and cannot reach Discord: nothing of AgentDisc to be seen (25 Dec 2026). Such a page is loaded once
-// more, and by then all is ready. If that did not help either, the page stays as it is: there is never a third load.
+// 1. Being in Discord's page before Discord. This script has to stand there before Discord's own code runs, and
+// Violentmonkey cannot promise that. A page that Firefox takes from its own store is there before the pass is read
+// that lets a script in, and once the phone has closed Firefox's parts to make room, the script comes seconds late.
+// Loading the page once more was the same race again, and his phone lost it (26 Dec 2026). So nobody races: a page
+// it comes too late for is left for Discord's small text page, which has no code and no rules of its own. There
+// AgentDisc starts first and then brings Discord in itself.
 declare const GM_info: { injectInto?: "page" | "content"; };
 
-function besideThePage() {
-    const { sessionStorage: kept } = window, here = location.href, mark = "AgentDisc_again " + here;
-    const second = Date.now() - Number(kept.getItem(mark)) < 60_000;
-    kept.removeItem(mark); // it stands for one load only: the phone may close the app again right away
-    if (GM_info.injectInto !== "content" || second) return false;
-    // Discord is asked first: a phone just woken, or without a connection, would show Firefox's error page
-    const again = () => window.fetch(location.origin + "/humans.txt", { cache: "no-store" }).then(() => {
-        kept.setItem(mark, String(Date.now()));
-        history.replaceState(null, "", here); // Discord alone may have moved to the friends list meanwhile
-        location.reload();
-    }, () => setTimeout(again, 2000));
-    again();
+const SMALL = "/humans.txt", { pathname, search } = location, asked = new URLSearchParams(search);
+const isDiscord = (address: string) => /^\/(channels|login|app)(?![\w-])/.test(address);
+// Discord's own code runs once the list of its parts has its own way of adding to it, and it hides sessionStorage then
+const tooLate = () => GM_info.injectInto === "content" || !window.sessionStorage || Object.hasOwn((window as any).webpackChunkdiscord_app ?? {}, "push");
+
+// Discord is asked first: a phone just woken, or without a connection, would show Firefox's error page
+function open(address: string) {
+    window.fetch(location.origin + SMALL, { cache: "no-store" })
+        .then(() => location.replace(location.origin + address), () => setTimeout(open, 2000, address));
+}
+
+function overTheSmallPage() {
+    if (Date.now() - Number(asked.get("plain")) < 60_000) return; // it did not help a moment ago, see below
+    // the address he opened: Discord alone may have moved to the friends list meanwhile
+    const opened = performance.getEntriesByType("navigation")[0].name.slice(location.origin.length);
+    open(`${SMALL}?agentdisc=${encodeURIComponent(isDiscord(opened) ? opened : pathname)}`);
+}
+
+function bringDiscordIn(address: string) {
+    const page = new XMLHttpRequest();
+    try {
+        page.open("GET", location.origin + "/app", false);
+        if (GM_info.injectInto !== "content") page.send();
+    } catch { }
+    if (page.status !== 200) { // no connection, or not let in here either: a few more tries, then Discord without AgentDisc
+        const n = Number(asked.get("try")) + 1;
+        setTimeout(open, 1000, n < 5 ? `${SMALL}?agentdisc=${encodeURIComponent(address)}&try=${n}` : `${address.split("?")[0]}?plain=${Date.now()}`);
+        return false;
+    }
+    history.replaceState(null, "", address);
+    document.open(); // empties the page, all that AgentDisc sets up from here on stays
+    // Discord needs some seconds on the phone and brings no colour of its own until then: a dark page with the icon, not a white one
+    document.write(`<!doctype html><style>html{background:${app.background_color} url(data:image/png;base64,${icon}) center/28vmin no-repeat fixed}</style>`);
+    setTimeout(() => {
+        document.write(page.responseText);
+        document.close();
+    });
     return true;
 }
 
@@ -83,11 +108,17 @@ function aboveKeyboard() {
 }
 
 if (IS_USERSCRIPT) {
-    if (location.pathname === "/humans.txt" && location.search === "?agentdisc") {
+    const address = pathname === SMALL ? asked.get("agentdisc") : null;
+    if (address === "") {
         if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", show, { once: true });
         else show();
     } else {
-        if (besideThePage()) throw new Error("AgentDisc: this page is loaded once more, over the internet"); // nothing below may run
+        if (address && isDiscord(address)) {
+            if (!bringDiscordIn(address)) throw new Error("AgentDisc: Discord is brought in at the next try"); // nothing below may run
+        } else if (isDiscord(pathname) && tooLate()) {
+            overTheSmallPage();
+            throw new Error("AgentDisc: too late for this page, it goes over the small one");
+        }
         if (/Android/.test(navigator.userAgent)) {
             whereHeLeft();
             aboveKeyboard();

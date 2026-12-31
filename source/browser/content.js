@@ -41,11 +41,16 @@ document.addEventListener(
                 send({ action: "agentdiscDuck", on: !!event.data.on }).catch(() => {});
             }
 
-            // AgentDisc waiting bookmarks: the checks agents planned in these conversations,
-            // asked from the mission board by the background part, which holds its key.
-            // AgentDisc bookmarks: the whole list, for each server's board (31 Oct), sent by the background part.
+            // AgentDisc Ideas: where his Ideas page lives, his whole bookmark list, and the checks
+            // agents planned in these conversations. The background part holds the service's key.
+            if (event.data.type === 'AGENTDISC_IDEAS') {
+                send({ action: "agentdiscIdeas" })
+                    .then(service => { if (service) window.postMessage({ type: "AGENTDISC_IDEAS_ANSWER", url: service.url, guild: service.guild }, location.origin); })
+                    .catch(() => {});
+            }
+
             if (event.data.type === 'AGENTDISC_BOOKMARKS' && Array.isArray(event.data.ids)) {
-                send({ action: "agentdiscBookmarks", ids: event.data.ids, guilds: event.data.guilds }).catch(() => {});
+                send({ action: "agentdiscBookmarks", ids: event.data.ids }).catch(() => {});
             }
 
             if (event.data.type === 'AGENTDISC_TIME' && typeof event.data.cmd === 'string') {
@@ -57,7 +62,7 @@ document.addEventListener(
 
             if (event.data.type === 'AGENTDISC_WAITS' && Array.isArray(event.data.ids)) {
                 const seq = event.data.seq;
-                send({ action: "agentdiscWaits", ids: event.data.ids.slice(0, 60), guilds: event.data.guilds })
+                send({ action: "agentdiscWaits", ids: event.data.ids })
                     .then(waits => { if (waits) window.postMessage({ type: "AGENTDISC_WAITS_ANSWER", seq, waits }, location.origin); })
                     .catch(() => {});
             }

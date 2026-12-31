@@ -834,8 +834,8 @@ svg.agentdisc-copy-sign {
 /* The right panel made of parts (24 Oct): the buttons on top, then the parts switched on,
    stacked, with a line between two parts that shares their room. Without Team, whatever else
    the column holds (Discord's member list) steps aside; with Team, the member list takes its
-   place and room in the stack. The board's frames are laid over their places from outside, so
-   they never reload on a channel switch. */
+   place and room in the stack. The Ideas frame is laid over its place from outside, so
+   it never reloads on a channel switch. */
 [data-agentdisc-panel-full] > :not(.agentdisc-own) {
     display: none !important;
 }
@@ -889,8 +889,8 @@ svg.agentdisc-copy-sign {
     user-select: none !important;
 }
 
-.agentdisc-row-resizing .agentdisc-board-frame,
-.agentdisc-part-dragging .agentdisc-board-frame {
+.agentdisc-row-resizing .agentdisc-ideas-frame,
+.agentdisc-part-dragging .agentdisc-ideas-frame {
     pointer-events: none;
 }
 
@@ -1008,7 +1008,7 @@ svg.agentdisc-copy-sign {
     outline-offset: 1px;
 }
 
-.agentdisc-board-slot {
+.agentdisc-ideas-slot {
     position: relative;
     flex: 1 1 auto;
     min-height: 0;
@@ -1046,7 +1046,7 @@ svg.agentdisc-copy-sign {
     padding-top: 2px;
 }
 
-.agentdisc-board-frame {
+.agentdisc-ideas-frame {
     position: fixed;
     z-index: 10;
     display: none;
@@ -1056,17 +1056,17 @@ svg.agentdisc-copy-sign {
 }
 
 /* Chrome keeps the frame on the panel's place by itself (21 Oct): the place is the anchor
-   (missionBoard.ts gives it the name), the frame leaves the resize handle free. */
-.agentdisc-board-frame.agentdisc-board-anchored:not(.agentdisc-board-full) {
-    position-anchor: --agentdisc-board;
+   (ideas.ts gives it the name), the frame leaves the resize handle free. */
+.agentdisc-ideas-frame:not(.agentdisc-ideas-full) {
+    position-anchor: --agentdisc-ideas;
     left: calc(anchor(left) + 4px);
     top: anchor(top);
     width: calc(anchor-size(width) - 4px);
     height: anchor-size(height);
 }
 
-/* The board big, over almost the whole window (20 Oct), above a dim layer that a click closes. */
-.agentdisc-board-frame.agentdisc-board-full {
+/* Ideas big, over almost the whole window (20 Oct), above a dim layer that a click closes. */
+.agentdisc-ideas-frame.agentdisc-ideas-full {
     left: 24px;
     top: 24px;
     width: calc(100vw - 48px);
@@ -1077,7 +1077,7 @@ svg.agentdisc-copy-sign {
     box-shadow: 0 16px 56px rgb(0 0 0 / 65%), 0 0 0 1px rgb(255 255 255 / 8%);
 }
 
-.agentdisc-board-dim {
+.agentdisc-ideas-dim {
     position: fixed;
     inset: 0;
     z-index: 1000;
@@ -1085,7 +1085,7 @@ svg.agentdisc-copy-sign {
 }
 
 /* While the panel's edge is dragged, the frame lets the mouse through. */
-.agentdisc-resizing .agentdisc-board-frame {
+.agentdisc-resizing .agentdisc-ideas-frame {
     pointer-events: none;
 }
 
@@ -1557,4 +1557,57 @@ svg.agentdisc-copy-sign {
 .agentdisc-today-channels:hover {
     color: var(--interactive-text-active, #fff);
     background: var(--interactive-background-hover, rgb(255 255 255 / 6%));
+}
+
+/* For the change-over from the mission board (gone since 1.54.0), out again with the next version. An update copies this
+   file while Chrome still runs the older AgentDisc, until it is reloaded by hand; that code gives its Ideas frame these
+   names, and without these rules a refresh of Discord would put Ideas below the screen. */
+.agentdisc-board-slot {
+    position: relative;
+    flex: 1 1 auto;
+    min-height: 0;
+}
+
+.agentdisc-board-frame {
+    position: fixed;
+    z-index: 10;
+    display: none;
+    border: 0;
+    background: transparent;
+    color-scheme: dark;
+}
+
+.agentdisc-board-frame.agentdisc-board-anchored:not(.agentdisc-board-full) {
+    position-anchor: --agentdisc-board;
+    left: calc(anchor(left) + 4px);
+    top: anchor(top);
+    width: calc(anchor-size(width) - 4px);
+    height: anchor-size(height);
+}
+
+.agentdisc-board-frame.agentdisc-board-full {
+    left: 24px;
+    top: 24px;
+    width: calc(100vw - 48px);
+    height: calc(100vh - 48px);
+    z-index: 1001;
+    border-radius: 12px;
+    background: #0a0a0c;
+    box-shadow: 0 16px 56px rgb(0 0 0 / 65%), 0 0 0 1px rgb(255 255 255 / 8%);
+}
+
+.agentdisc-board-dim {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    background: rgb(0 0 0 / 55%);
+}
+
+.agentdisc-row-resizing .agentdisc-board-frame,
+.agentdisc-part-dragging .agentdisc-board-frame {
+    pointer-events: none;
+}
+
+.agentdisc-resizing .agentdisc-board-frame {
+    pointer-events: none;
 }

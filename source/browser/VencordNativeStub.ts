@@ -22,8 +22,8 @@
 // AgentDisc: the styles on disk carry the build stamp of the code they belong to
 // (buildWeb.mjs). Chrome keeps running the code it loaded until the app is reloaded in
 // chrome://extensions, while the styles are read fresh on each refresh of Discord; when the
-// two differ, a bar at the top says what to do (24 Oct 2026: old code under new styles put the
-// member list under the board and hid the panel buttons).
+// two differ, a bar at the top says what to do (24 Oct 2026: old code under new styles broke
+// the right panel).
 function warnIfStale(css: string) {
     const stamp = /agentdisc-build:(\d+)/.exec(css.slice(0, 200))?.[1];
     if (!stamp || Number(stamp) === BUILD_TIMESTAMP) return;

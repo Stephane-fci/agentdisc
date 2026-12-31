@@ -536,19 +536,22 @@ function refreshLists(ids: string[]) {
     }
 }
 
+// The open threads of a channel that he joined.
+function joinedThreads(id: string) {
+    const guild = ChannelStore.getChannel(id)?.guild_id;
+    return guild ? Object.keys(ActiveJoinedThreadsStore.getActiveJoinedThreadsForParent(guild, id) ?? {}) : [];
+}
+
 // What is happening in a marked line, the strongest first (css.ts): an agent typing there
 // (or, for a folded channel, in one of its hidden threads, whose dots show on the channel
 // line), something unread in the line itself (never in its hidden threads), a check an agent
 // has planned there or in a hidden thread, else quiet.
 function priorityState(id: string): PriorityItem {
     const me = UserStore.getCurrentUser()?.id;
-    const channel = ChannelStore.getChannel(id);
     const lines = [id];
-    if (channel?.guild_id && isFolded(id)) {
+    if (isFolded(id)) {
         const selected = SelectedChannelStore.getChannelId();
-        for (const t of Object.keys(ActiveJoinedThreadsStore.getActiveJoinedThreadsForParent(channel.guild_id, id) ?? {})) {
-            if (t !== selected) lines.push(t);
-        }
+        lines.push(...joinedThreads(id).filter(t => t !== selected));
     }
     const item = (state: PriorityState, next?: string): PriorityItem => ({ id, state, next });
     if (lines.some(l => Object.keys(TypingStore.getTypingUsers(l) ?? {}).some(u => u !== me))) return item("green");
@@ -613,12 +616,15 @@ function queuePriority() {
     });
 }
 
-// The lines whose planned checks are asked for: the bookmarks only. A folded channel's
-// threads need no question of their own: the board asked for a thread answers with its
-// channel's whole board, which the channel's own question already brings, cards' threads
-// included (21 Oct, fewer and smaller reads after his lag report).
 function bookmarkedLines() {
     return Object.keys(settings.store.priority ?? {});
+}
+
+// The lines whose planned checks are asked for: the bookmarks, then the threads of the bookmarked
+// channels, because a folded channel also shows what waits in its hidden threads.
+function waitingLines() {
+    const marked = bookmarkedLines();
+    return [...new Set([...marked, ...marked.flatMap(joinedThreads)])];
 }
 
 const PRIORITY_STORES = () => [TypingStore, ReadStateStore, SelectedChannelStore, ActiveJoinedThreadsStore] as any[];
@@ -1423,7 +1429,7 @@ export default definePlugin({
         stopTimeWatch = onTimeChange(onTimeState);
         SelectedChannelStore.addChangeListener(onOpenChange);
         apply();
-        startWaits(bookmarkedLines, queuePriority);
+        startWaits(bookmarkedLines, waitingLines, queuePriority);
     },
 
     stop() {

@@ -9,8 +9,8 @@ import { Settings } from "@api/Settings";
 // Zoom one area at a time (Stephane, 24 Oct: "the same way I can use my mouse wheel to scroll
 // the board and the ideas while maintaining control to zoom in and out"): Ctrl and the mouse
 // wheel over the chat, the channel list, the server list, the Team part or the Calendar part
-// makes that area bigger or smaller, and only that one; the zoom of each is kept. The board,
-// the ideas page and the map of connections zoom by themselves already.
+// makes that area bigger or smaller, and only that one; the zoom of each is kept. The ideas
+// page and the map of connections zoom by themselves already.
 //
 // Each area is the scrolling box under the mouse, scaled whole (CSS zoom), so it keeps its
 // place and Discord's own lists still count their lines right. It is found again after
@@ -107,7 +107,7 @@ function selectorOf(el: HTMLElement, area: Area) {
 function areaAt(target: Element): { area: Area; element: HTMLElement; } | null {
     const calendar = target.closest<HTMLElement>(".agentdisc-side-calendar");
     if (calendar) return { area: "calendar", element: calendar };
-    // The map zooms itself; the board's frames get their own wheel.
+    // The map zooms itself; the Ideas frame gets its own wheel.
     if (target.closest(".agentdisc-side-graph, .agentdisc-part")) return null;
     const box = scrollerOf(target);
     if (!box) return null;

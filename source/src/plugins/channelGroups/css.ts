@@ -40,8 +40,8 @@ const CARD_RADIUS = 8;
 //   red     no agent works and something is unread: go there first (orange from 14 to
 //           19 Oct, then red again, his word: "much more visual and simple"). For a blue
 //           line only its own new messages count, not its folded threads (18 Oct)
-//   blue    an agent has planned its next check there and nothing needs him (18 Oct, the
-//           mission board's Waiting blue); a clock on the line says when (19 Oct)
+//   blue    an agent has planned its next check there and nothing needs him (18
+//           Oct); a clock on the line says when (19 Oct)
 //   yellow  quiet: no agent, nothing unread
 // A purple "monitoring" state (18 Oct) was taken out on 19 Oct: "it's confusing".
 // A tint, a bar on the left and white text; when it is also the open one, it keeps the

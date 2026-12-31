@@ -11,7 +11,7 @@ import { findStoreLazy } from "@webpack";
 // people in the server"): Discord's own member list, without the members he hides. At first
 // every bot was taken out, his agents too; on 25 Oct he asked "where are claude code, codex
 // and Joh??", so the agents stay and he hides any member himself with a right-click ("Hide in
-// Team"), a helper bot such as the board's reader for a start. The list is kept on this
+// Team"), a helper bot for a start. The list is kept on this
 // computer only.
 //
 // The list is filtered where Discord reads it, so it draws exactly as for a server without

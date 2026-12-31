@@ -16,7 +16,7 @@ A link button in the channel bar opens a panel with every link posted in the cha
 
 ## Bookmarks
 
-A flag button in the channel bar, or Ctrl+B, bookmarks the channel or thread you are in; do it again to remove the bookmark. You can also right-click any channel or thread and choose "Bookmark". A bookmark stays until you remove it and colours the line in the colour of what is happening in it, the strongest first: green while an agent is working there; red when no agent is working and something is unread (go there first); blue when an agent has planned its next check there, like the next run of something, with a small clock at the end of the line showing when that check is due; yellow when it is quiet. A line turns red only for new messages in the channel or thread itself: once you have read a channel it turns yellow, even when some of its folded threads still hold unread messages (its fold arrow turns white for those). The blue lines need the mission board: the agents' planned checks come from it, so without a board set up nothing shows as waiting.
+A flag button in the channel bar, or Ctrl+B, bookmarks the channel or thread you are in; do it again to remove the bookmark. You can also right-click any channel or thread and choose "Bookmark". A bookmark stays until you remove it and colours the line in the colour of what is happening in it, the strongest first: green while an agent is working there; red when no agent is working and something is unread (go there first); blue when an agent has planned its next check there, like the next run of something, with a small clock at the end of the line showing when that check is due; yellow when it is quiet. A line turns red only for new messages in the channel or thread itself: once you have read a channel it turns yellow, even when some of its folded threads still hold unread messages (its fold arrow turns white for those). The blue lines need the small service of the Ideas part: the agents' planned checks come from it, so without it nothing shows as waiting.
 
 In a server you own, a channel you bookmark moves up to sit right under the other bookmarked channels of its list (or to the top of its list when none is bookmarked); it stays in its category, or out of any. Moving a channel changes the order for everyone in that server, so the AgentDisc menu has a switch for each server you own, "Move a new bookmark under the others in this server", to keep new bookmarks where they are. A bookmarked channel stays visible in a closed category, and a bookmarked thread stays visible when its channel's threads are folded away, pinned or not. The flag square above the channel list removes every bookmark at once; it is red while there are bookmarks.
 
@@ -40,7 +40,7 @@ AgentDisc reads the categories of the server you are in, so it works with any se
 
 ## The right panel, made of parts
 
-The right panel is made of six parts: Board, Ideas, Team, Connections, Calendar and Today. A row of buttons at its top switches each one on or off. One part on fills the panel; several stack. With two parts or more, each has a slim title bar: drag it, or drag a button, to move the part above or below another one, and click × to hide it. Drag the line between two parts to give one more room, and double click a button to show that part alone. Your layout is kept. Board and Ideas show only where a mission board is set up on your computer (see below), and Ideas once the board offers it. Team is Discord's own member list; a right-click on a member and "Hide in Team" takes them out of it ("Show in Team" brings them back), handy for helper bots. Ideas is a box to drop an idea on the fly: the board stores it, sends it to the channel it belongs to (or the one you pick) and shows when that channel took it; Ctrl+J switches it on with the cursor in the box. Board and Ideas each have their own frame, so both can show at once, and what you typed is still there when you hide a part and show it again.
+The right panel is made of five parts: Ideas, Team, Connections, Calendar and Today. A row of buttons at its top switches each one on or off. One part on fills the panel; several stack. With two parts or more, each has a slim title bar: drag it, or drag a button, to move the part above or below another one, and click × to hide it. Drag the line between two parts to give one more room, and double click a button to show that part alone. Your layout is kept. Ideas shows only where its service is set up on your computer (see below). Team is Discord's own member list; a right-click on a member and "Hide in Team" takes them out of it ("Show in Team" brings them back), handy for helper bots.
 
 ## Today: one activity at a time, timed by hand
 
@@ -54,7 +54,7 @@ Google Calendar is optional and needs a small calendar service on a server of yo
 
 ## Zoom one area
 
-Ctrl and the mouse wheel over the chat, the channel list, the server list, Team or Calendar make that area bigger or smaller, and only that one; each keeps its zoom. "Reset the zoom of every area" in the AgentDisc menu puts them all back. Elsewhere, Ctrl and the wheel zoom the whole page as usual. The board, the ideas page, the map of connections and Today's day zoom by themselves.
+Ctrl and the mouse wheel over the chat, the channel list, the server list, Team or Calendar make that area bigger or smaller, and only that one; each keeps its zoom. "Reset the zoom of every area" in the AgentDisc menu puts them all back. Elsewhere, Ctrl and the wheel zoom the whole page as usual. The ideas page, the map of connections and Today's day zoom by themselves.
 
 ## Connections and calendar
 
@@ -62,9 +62,11 @@ The Connections part shows a map: the channel you are in is the white dot in the
 
 The mirrored panel icon in the channel bar folds the whole right panel away or opens it again, and dragging its left edge makes it wider or narrower; the width is kept.
 
-## A mission board in the right panel
+## Ideas in the right panel
 
-Where a mission board (one simple Kanban board per channel) is set up on your computer, the Board part shows the board of the channel you are in. It follows you as you change channel, without reloading, and marks the card of the thread you are in; a click on a card's thread opens that thread. The board opens without a login, through a key kept in your browser. The board's full-screen button grows it over almost the whole window, over a dimmed Discord, and it keeps following the channel you open; a click on the dimmed part, Esc, the same button, or opening a card's message puts it back in the panel. A card's window has a link button that copies the card's link, and a quote button that puts the card's title and link in the message box of the channel you are in, like feedback mode, for a question or feedback; nothing is sent. The full-screen button works the same in Ideas. Your computer's setup can also name one board per server: a server shows its own board, otherwise the default one, otherwise no board at all, and nothing of one server is ever sent to another server's board. Ideas stays on the default board when there is one. Without a board set up for the server you are in, the right panel offers Team and Calendar.
+Ideas is a box to drop an idea on the fly. You write it, it goes to the channel you are in (or the one you pick, or "Let the agent choose"), the agent of that channel is woken with it, and the list shows when it was taken. Ctrl+J switches the part on with the cursor in the box. What you typed is still there when you hide the part and show it again. Its full-screen button grows it over almost the whole window, over a dimmed Discord; a click on the dimmed part, Esc, or the same button puts it back in the panel.
+
+Ideas and the blue bookmarks need a small service of your own beside your agents (not part of this package). It opens without a login, through a key kept in your browser. Without it, the right panel offers everything else and no bookmark turns blue.
 
 ## Copy a link
 
@@ -98,7 +100,7 @@ AgentDisc also runs on an Android phone, in Firefox, and opens like an app from 
 
 The phone has one thing more: a microphone in the message box, for talking instead of typing. Tap it and talk as long as you want; a strip shows the time and a dot that moves with your voice. Tap the blue arrow and your words are written down and sent as your own message; the sound itself is kept nowhere. The cross throws it away, and asks once when you talked for more than ten seconds. If the connection fails, what you said stays on the phone with a "Try again" button. It needs the voice service, like the read-aloud voice.
 
-The game window, the mission board, the Today timer, the blue bookmarks and the turning down of YouTube stay on the computer.
+The game window, Ideas, the Today timer, the blue bookmarks and the turning down of YouTube stay on the computer.
 
 ## Typing signs
 
@@ -122,7 +124,7 @@ The game-window button between the left and right panel buttons opens the curren
 
 ## Theme
 
-Midnight: a near-black channel list, a slightly lighter chat so the two stand apart, and a dark message box. Or Discord's normal dark look. Both work over Discord's own Dark theme (Discord settings, Appearance). Ivory is a light look instead, calm like the Claude app and Wispr Flow: one warm ivory paper for the server column and the channel list, the chat and the right panel on one white sheet with round corners, messages in a centred reading column above a round message box, dark ink text, clay orange links, a serif for the channel and server names (Source Serif 4) and Inter for the rest, plain grey icons for the tools above the channels and a slim line for the busy bar. Bookmarks there are a small coloured dot with a faint tint of their colour, and the open channel is dark with light text, so it is easy to find. Choosing Ivory switches Discord to its light look on this computer only; your Discord account's own setting, and so your phone and other computers, stay as they are, and choosing another theme brings the dark look back. The mission board in the right panel takes the same look. Messages keep the same background when the mouse passes over them, so the chat stays still. All themes are built to cost the computer as little as possible: nothing is measured or redrawn on every screen refresh, and moving parts rest when nothing happens.
+Midnight: a near-black channel list, a slightly lighter chat so the two stand apart, and a dark message box. Or Discord's normal dark look. Both work over Discord's own Dark theme (Discord settings, Appearance). Ivory is a light look instead, calm like the Claude app and Wispr Flow: one warm ivory paper for the server column and the channel list, the chat and the right panel on one white sheet with round corners, messages in a centred reading column above a round message box, dark ink text, clay orange links, a serif for the channel and server names (Source Serif 4) and Inter for the rest, plain grey icons for the tools above the channels and a slim line for the busy bar. Bookmarks there are a small coloured dot with a faint tint of their colour, and the open channel is dark with light text, so it is easy to find. Choosing Ivory switches Discord to its light look on this computer only; your Discord account's own setting, and so your phone and other computers, stay as they are, and choosing another theme brings the dark look back. The Ideas part in the right panel takes the same look. Messages keep the same background when the mouse passes over them, so the chat stays still. All themes are built to cost the computer as little as possible: nothing is measured or redrawn on every screen refresh, and moving parts rest when nothing happens.
 
 ## Moving around with the keyboard
 

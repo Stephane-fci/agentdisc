@@ -35,10 +35,10 @@ import { BookmarkButton, PinButton, ThreadMarkButtons } from "./channelMarks";
 import { startFindShortcut, stopFindShortcut, useFind } from "./channelSearch";
 import { isFeedbackOn, onFeedbackChange, setFeedback } from "./feedback";
 import { GameChatButton } from "./gameChat";
+import { startIdeas, stopIdeas } from "./ideas";
 import { LinksPanel } from "./links";
 import { attachLongMessage } from "./longMessage";
 import { renderPopout } from "./menu";
-import { followServer, startBoard, stopBoard } from "./missionBoard";
 import { startShiftKeys, stopShiftKeys } from "./shiftKeys";
 import { startChannelShortcuts, stopChannelShortcuts } from "./shortcuts";
 import { startSideData, stopSideData } from "./sideData";
@@ -83,16 +83,10 @@ export const settings = definePluginSettings({
     mapChannels: { type: OptionType.BOOLEAN, default: true, description: "Map: show channels", hidden: true },
     mapThreads: { type: OptionType.BOOLEAN, default: true, description: "Map: show threads", hidden: true },
     mapTitles: { type: OptionType.BOOLEAN, default: true, description: "Map: show names", hidden: true },
-    rightPanelBoard: {
-        type: OptionType.BOOLEAN,
-        default: true,
-        description: "Right panel: the mission board instead of the map, the calendar and the member list (when the board is set up on this computer)",
-        hidden: true
-    },
     rightPanelMode: {
         type: OptionType.STRING,
         default: "",
-        description: "Right panel: board, ideas, team or calendar (the buttons at its top); empty follows the old board switch",
+        description: "Right panel: the one view chosen before the panel was made of parts (ideas, team or calendar)",
         hidden: true
     },
     teamHidden: {
@@ -104,7 +98,7 @@ export const settings = definePluginSettings({
     rightPanelOrder: {
         type: OptionType.STRING,
         default: "",
-        description: "Right panel: the order of its parts, top to bottom (board, ideas, team, calendar)",
+        description: "Right panel: the order of its parts, top to bottom (ideas, team, connections, calendar, today)",
         hidden: true
     },
     rightPanelOn: {
@@ -129,12 +123,6 @@ export const settings = definePluginSettings({
         type: OptionType.STRING,
         default: "",
         description: "The zoom of each area set with Ctrl and the mouse wheel (chat, channels, servers, team, calendar)",
-        hidden: true
-    },
-    boardViews: {
-        type: OptionType.STRING,
-        default: "",
-        description: "The pages the mission board said it offers, so the Ideas button shows at once",
         hidden: true
     },
     rightPanelWidth: {
@@ -500,12 +488,6 @@ export default definePlugin({
         }
     },
 
-    flux: {
-        CHANNEL_SELECT({ guildId }: { guildId?: string | null; }) {
-            followServer(guildId);
-        }
-    },
-
     start() {
         startFindShortcut();
         startShiftKeys();
@@ -513,7 +495,7 @@ export default definePlugin({
         startSideData();
         startRightPanelWidth();
         startBusyBar();
-        startBoard();
+        startIdeas();
         startPanelModes();
         startZoomAreas();
         startTime();
@@ -528,7 +510,7 @@ export default definePlugin({
         stopBusyBar();
         stopPanelModes();
         stopZoomAreas();
-        stopBoard();
+        stopIdeas();
         stopTime();
         setFeedback(false);
     },

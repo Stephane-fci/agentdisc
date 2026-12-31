@@ -70,7 +70,7 @@ Then give your human the short tour in `WHAT-AGENTDISC-DOES.md`.
 4. Open it and sign in to Discord.
 5. For the voice and the microphone: AgentDisc's settings, Plugins, the cog on AgentDiscVoice; put in the service address from step 2 and the pass from `extension/dist/voice-pass.json`. The microphone needs a voice service deployed from this release or later.
 
-Not on the phone: the game window, turning YouTube down while the voice reads, the mission board, the Today timer and the blue colour of a bookmark (an agent's next check).
+Not on the phone: the game window, turning YouTube down while the voice reads, Ideas, the Today timer and the blue colour of a bookmark (an agent's next check).
 
 ## Later changes
 

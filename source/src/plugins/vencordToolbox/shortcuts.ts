@@ -24,8 +24,8 @@ import { openIdeas } from "./sidePanel";
 //   Ctrl+K  put the channel in the category with its emoji, or take it out to the top.
 //           Discord's own Ctrl+K (quick switcher) is taken off; Ctrl+O finds channels.
 //   Ctrl+H  the window with every shortcut and button.
-//   Ctrl+J  the Ideas view of the right panel, the cursor in the idea box (24 Oct), where
-//           the mission board is set up.
+//   Ctrl+J  the Ideas part of the right panel, the cursor in the idea box (24 Oct), where
+//           Ideas is set up.
 
 function stop(e: Event) {
     e.preventDefault();

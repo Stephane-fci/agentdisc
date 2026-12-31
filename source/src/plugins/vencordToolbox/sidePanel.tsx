@@ -9,7 +9,7 @@ import ErrorBoundary from "@components/ErrorBoundary";
 import { showMembers } from "@plugins/panelSwitches";
 import { ChannelStore, NavigationRouter, useEffect, useReducer, useRef, useState } from "@webpack/common";
 
-import { attachSlot, type BoardRole, detachSlot, focusIdeas, hasBoard, hasBoardHere, onBoardFound, onBoardViews, setFrameLast, showBoard } from "./missionBoard";
+import { attachIdeas, detachIdeas, focusIdeas, hasIdeas, onIdeasFound, setIdeasLast, showIdeas } from "./ideas";
 import { type DayInfo, dayKey, linksOf, pairsAmong, type PlaceName, placeName, useSideData } from "./sideData";
 import { setPeopleOnly, stopTeamList } from "./teamList";
 import { RunningStrip, TodayContent } from "./timePanel";
@@ -471,43 +471,39 @@ export function stopRightPanelWidth() {
     widthStyle = null;
 }
 
-// A board part's place; the frame itself lives in missionBoard.ts and is laid over it, so it
-// survives every channel switch and every change of the stack. The last part of the stack
-// gets the round corner of the Ivory sheet.
-function FrameSlot({ role, guildId, channelId, threadId, last }: { role: BoardRole; guildId: string; channelId: string; threadId: string | null; last: boolean; }) {
+// The Ideas part's place; the frame itself lives in ideas.ts and is laid over it, so it survives
+// every channel switch and every change of the stack. The last part of the stack gets the round
+// corner of the Ivory sheet.
+function IdeasSlot({ channel, last }: { channel: any; last: boolean; }) {
     const ref = useRef<HTMLDivElement>(null);
     useEffect(() => {
         const element = ref.current!;
-        attachSlot(role, element);
-        return () => detachSlot(role, element);
+        attachIdeas(element);
+        return () => detachIdeas(element);
     }, []);
-    useEffect(() => showBoard(role, guildId, channelId, threadId), [guildId, channelId, threadId]);
-    useEffect(() => setFrameLast(role, last), [last]);
-    return <div className="agentdisc-board-slot" ref={ref} />;
+    useEffect(() => showIdeas(channel.guild_id, channel.id, channel.name), [channel.id, channel.name]);
+    useEffect(() => setIdeasLast(last), [last]);
+    return <div className="agentdisc-ideas-slot" ref={ref} />;
 }
 
 // The right panel made of parts (Stephane, 24 Oct: "I could decide to display each of them on
 // their own or stack them, with the possibility of moving up and down to choose the room they
-// take"). Four parts, each switched on or off by its button at the top of the panel:
-//   Board     the channel's mission board (14 Oct)
-//   Ideas     the board's page where he drops an idea on the fly; the board sends it to the
-//             right channel and shows when that channel took it (its own frame)
+// take"). Each part is switched on or off by its button at the top of the panel:
+//   Ideas     the page where he drops an idea on the fly; it goes to the right channel and
+//             shows when that channel took it (ideas.ts)
 //   Team      Discord's own member list, people only, no bots (teamList.ts)
 //   Connections  the map of the channels and threads linked with this one (7 Oct)
 //   Calendar  the calendar of his days in this channel (7 Oct; apart from the map since 24 Oct)
+//   Today     his activity timer, his day and week, his plan (9 Nov 2026, timePanel.tsx)
 // One part on fills the panel; several stack in the order of the buttons. Dragging a button
 // moves its part up or down; dragging the line between two parts shares the room between
-// them; a double click shows that part alone. All of it is kept. Board and Ideas show only
-// where the board is set up for this server (30 Oct: a server with no board offers neither, and
-// the layout he saved stays as it is for the servers that have one), and Ideas only once the
-// board says it has that page.
-//   Today     his activity timer, his day and week, his plan (9 Nov 2026, timePanel.tsx)
-export type Part = "today" | "board" | "ideas" | "team" | "connections" | "calendar";
-const PARTS: Part[] = ["board", "ideas", "team", "connections", "calendar", "today"];
-const LABELS: Record<Part, string> = { today: "Today", board: "Board", ideas: "Ideas", team: "Team", connections: "Connections", calendar: "Calendar" };
+// them; a double click shows that part alone. All of it is kept. Ideas shows only where its
+// service is set up on this computer.
+export type Part = "today" | "ideas" | "team" | "connections" | "calendar";
+const PARTS: Part[] = ["ideas", "team", "connections", "calendar", "today"];
+const LABELS: Record<Part, string> = { today: "Today", ideas: "Ideas", team: "Team", connections: "Connections", calendar: "Calendar" };
 const TITLES: Record<Part, string> = {
     today: "Your activity timer, your day, week and plan",
-    board: "This channel's board",
     ideas: "Drop an idea (Ctrl+J)",
     team: "The members of this server (a right-click on one hides them here)",
     connections: "The channels and threads linked with this one",
@@ -529,8 +525,8 @@ function readLayout(): Layout {
     const before = !order.includes("connections");
     if (before && order.includes("calendar")) order.splice(order.indexOf("calendar"), 0, "connections");
     for (const p of PARTS) if (!order.includes(p)) order.push(p);
-    // First time: the one view of 1.34, or the older board switch (on: Board, off: Calendar).
-    const on = s.rightPanelOn ? list(s.rightPanelOn) : [isPart(s.rightPanelMode) ? s.rightPanelMode : s.rightPanelBoard !== false ? "board" : "calendar"];
+    // First time: the one view of 1.34.
+    const on = s.rightPanelOn ? list(s.rightPanelOn) : isPart(s.rightPanelMode) ? [s.rightPanelMode] : [];
     if (before && on.includes("calendar") && !on.includes("connections")) on.splice(on.indexOf("calendar"), 0, "connections");
     const sizes: Layout["sizes"] = {};
     for (const pair of String(s.rightPanelSizes ?? "").split(",")) {
@@ -550,26 +546,18 @@ function saveLayout(next: Layout) {
 
 const grow = (layout: Layout, p: Part) => layout.sizes[p] ?? 1;
 
-function available(p: Part, board: boolean, ideas: boolean) {
-    return p === "board" ? board : p === "ideas" ? ideas : true;
-}
+const available = (p: Part) => p !== "ideas" || hasIdeas();
 
-function shownParts(layout: Layout, board: boolean, ideas: boolean): Part[] {
-    const shown = layout.order.filter(p => layout.on.includes(p) && available(p, board, ideas));
-    // Nothing it can show (Ideas from a board that lacks it, or no board on this computer).
-    return shown.length ? shown : [board ? "board" : "connections"];
-}
-
-function boardOffersIdeas() {
-    return String(Settings.plugins.VencordToolbox?.boardViews ?? "").split(",").includes("ideas");
+function shownParts(layout: Layout): Part[] {
+    const shown = layout.order.filter(p => layout.on.includes(p) && available(p));
+    // Never an empty panel: nothing chosen yet, or only Ideas where its service is not set up.
+    return shown.length ? shown : ["connections"];
 }
 
 // Ctrl+J: Ideas switched on (the other parts stay), the right panel opened if needed, and the
 // cursor in the idea box.
-// While Today is not shown, a slim strip under the panel's buttons shows what records, and a
-// click on it stops it, so the timer is never out of reach.
 export function openIdeas() {
-    if (!hasBoardHere()) return false;
+    if (!hasIdeas()) return false;
     showMembers();
     const layout = readLayout();
     if (!layout.on.includes("ideas")) saveLayout({ ...layout, on: [...layout.on, "ideas"] });
@@ -577,9 +565,9 @@ export function openIdeas() {
     return true;
 }
 
-function ModeBar({ layout, shown, board, ideas }: { layout: Layout; shown: Part[]; board: boolean; ideas: boolean; }) {
+function ModeBar({ layout, shown }: { layout: Layout; shown: Part[]; }) {
     const [dragged, setDragged] = useState<Part | null>(null);
-    const parts = layout.order.filter(p => available(p, board, ideas));
+    const parts = layout.order.filter(available);
     const toggle = (p: Part) => {
         if (shown.includes(p)) {
             // The last part shown stays: the panel is never empty.
@@ -680,11 +668,10 @@ function Divider({ order, above, below, layout }: { order: number; above: Part; 
     return <div className="agentdisc-own agentdisc-divider" style={{ order }} onMouseDown={onDown} title="Drag to share the room" />;
 }
 
-// Moving a part by dragging it (Stephane, 24 Oct: "if I want to add the ideas before the
-// board, I should be able to do so"): with two parts or more, each has a slim title bar to
+// Moving a part by dragging it (Stephane, 24 Oct): with two parts or more, each has a slim title bar to
 // grab; dropped on another part or its bar, it goes above it or below it, after the middle.
-// While a part is dragged the board frames let the mouse through, so the board can be a
-// place to drop on too.
+// While a part is dragged the Ideas frame lets the mouse through, so it can be a place to drop
+// on too.
 let draggedPart: Part | null = null;
 
 function startPartDrag(e: React.DragEvent, p: Part) {
@@ -754,14 +741,12 @@ function PartHead({ part, order, layout }: { part: Part; order: number; layout: 
     );
 }
 
-function RightPanel({ channel, threadId }: { channel: any; threadId: string | null; }) {
+function RightPanel({ channel }: { channel: any; }) {
     const [, redraw] = useReducer((n: number) => n + 1, 0);
-    useEffect(() => onBoardFound(redraw), []);
-    useSettings(["plugins.VencordToolbox.rightPanelOrder", "plugins.VencordToolbox.rightPanelOn", "plugins.VencordToolbox.rightPanelSizes", "plugins.VencordToolbox.rightPanelMode", "plugins.VencordToolbox.rightPanelBoard", "plugins.VencordToolbox.boardViews"]);
-    const board = hasBoard(channel.guild_id);
-    const ideas = board && boardOffersIdeas();
+    useEffect(() => onIdeasFound(redraw), []);
+    useSettings(["plugins.VencordToolbox.rightPanelOrder", "plugins.VencordToolbox.rightPanelOn", "plugins.VencordToolbox.rightPanelSizes", "plugins.VencordToolbox.rightPanelMode"]);
     const layout = readLayout();
-    const shown = shownParts(layout, board, ideas);
+    const shown = shownParts(layout);
     const heads = shown.length > 1;
     // Order: the buttons first, then for each part the line before it (from the second on),
     // its title bar (when several show) and the part itself.
@@ -775,7 +760,9 @@ function RightPanel({ channel, threadId }: { channel: any; threadId: string | nu
         <>
             <div className="agentdisc-own agentdisc-panel-bar" ref={ref}>
                 <ResizeHandle />
-                <ModeBar layout={layout} shown={shown} board={board} ideas={ideas} />
+                <ModeBar layout={layout} shown={shown} />
+                {/* While Today is not shown, a slim strip shows what records and a click on it stops
+                    it, so the timer is never out of reach. */}
                 {!shown.includes("today") && <RunningStrip />}
             </div>
             {shown.flatMap((p, i) => [
@@ -786,7 +773,7 @@ function RightPanel({ channel, threadId }: { channel: any; threadId: string | nu
                         {p === "calendar" ? <CalendarContent channel={channel} />
                             : p === "today" ? <TodayContent guildId={channel.guild_id} />
                             : p === "connections" ? <ConnectionsContent channel={channel} />
-                                : <FrameSlot role={p} guildId={channel.guild_id} channelId={channel.id} threadId={threadId} last={p === last} />}
+                                : <IdeasSlot channel={channel} last={p === last} />}
                     </div>
                 )
             ])}
@@ -794,36 +781,26 @@ function RightPanel({ channel, threadId }: { channel: any; threadId: string | nu
     );
 }
 
-// The board's word about its pages is kept, so the Ideas button shows from the start next time.
-let unhook: (() => void)[] = [];
-
+// What the mission board (gone since 1.54.0) left in his saved settings goes at the first start.
 export function startPanelModes() {
-    unhook = [
-        onBoardViews(views => {
-            const next = views.join(",");
-            if (Settings.plugins.VencordToolbox.boardViews !== next) Settings.plugins.VencordToolbox.boardViews = next;
-        })
-    ];
+    const s = Settings.plugins.VencordToolbox;
+    delete s.boardViews;
+    delete s.rightPanelBoard;
+    if (s.rightPanelMode === "board") s.rightPanelMode = "";
+    if (/\bboard\b/.test(`${s.rightPanelOrder},${s.rightPanelOn},${s.rightPanelSizes}`)) saveLayout(readLayout());
 }
 
 export function stopPanelModes() {
-    unhook.forEach(fn => fn());
-    unhook = [];
     stopTeamList();
 }
 
-// In a thread, the panel shows its channel (Stephane, 7 Oct: the panel vanished in threads),
-// and the board marks the thread's card.
+// In a thread, the panel shows its channel (Stephane, 7 Oct: the panel vanished in threads).
 export function renderSidePanel(channel: any) {
-    let threadId: string | null = null;
-    if (channel?.isThread?.()) {
-        threadId = channel.id;
-        channel = ChannelStore.getChannel(channel.parent_id);
-    }
+    if (channel?.isThread?.()) channel = ChannelStore.getChannel(channel.parent_id);
     if (!channel?.id || !channel.guild_id) return null;
     return (
         <ErrorBoundary noop key="agentdisc-side">
-            <RightPanel channel={channel} threadId={threadId} />
+            <RightPanel channel={channel} />
         </ErrorBoundary>
     );
 }

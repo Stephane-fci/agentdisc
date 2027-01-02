@@ -87,7 +87,7 @@ function Strip({ v }: { v: Dictation; }) {
                 {v.step === "failed" && <span className="agentdisc-dictate-note">{v.note}{v.kept && elsewhere && ` It is ${elsewhere}.`}</span>}
             </div>
             {v.step === "listening" && <button className="agentdisc-dictate-btn agentdisc-dictate-send" aria-label="Send" onClick={finishDictation}><Icon d={SEND} /></button>}
-            {v.step === "failed" && v.kept && <button className="agentdisc-dictate-btn agentdisc-dictate-again" onClick={retryDictation}>Try again</button>}
+            {v.step === "failed" && v.kept && <button className="agentdisc-dictate-btn agentdisc-dictate-again" onClick={retryDictation}>{v.unsure ? "Send" : "Try again"}</button>}
         </div>
     );
 }

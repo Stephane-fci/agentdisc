@@ -267,7 +267,11 @@ html.agentdisc-word-hover * {
 }
 
 .agentdisc-dictate-note {
+    max-height: 30vh;
+    overflow: hidden auto;
+    overflow-wrap: anywhere;
     font-size: 14px;
+    line-height: 1.35;
 }
 
 /* A finger needs more room than the small play button shows. */

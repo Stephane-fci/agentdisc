@@ -25,9 +25,11 @@ export interface Dictation {
     note: string;
     // Something he said is still here and can be tried again.
     kept: boolean;
+    // Written down, but perhaps not what he said: it only goes out on his press.
+    unsure: boolean;
 }
 
-const IDLE: Dictation = { step: "idle", channelId: "", since: 0, note: "", kept: false };
+const IDLE: Dictation = { step: "idle", channelId: "", since: 0, note: "", kept: false, unsure: false };
 // Speech needs no more; an hour stays around 11 MB.
 const BITS = 24_000;
 const KEPT = "AgentDiscVoice_recording";
@@ -108,7 +110,7 @@ export async function startDictation(channelId: string, address: string) {
     recording = null;
     words = "";
     answering = undefined;
-    set({ step: "starting", channelId, since: 0, note: "", kept: false });
+    set({ step: "starting", channelId, since: 0, note: "", kept: false, unsure: false });
     // Nobody types while he talks; on the phone this puts the keyboard away.
     (document.activeElement as HTMLElement | null)?.blur();
     if (getView().playing) togglePlay();
@@ -204,17 +206,19 @@ function forget() {
 }
 
 async function writeAndSend(mine: number) {
-    const fail = (note: string) => { if (mine === turn) set({ step: "failed", note }); };
+    const fail = (note: string, unsure = false) => { if (mine === turn) set({ step: "failed", note, unsure }); };
     if (!words) {
-        let heard: string;
+        let heard: Awaited<ReturnType<typeof writeDown>>;
         try {
-            heard = (await writeDown(service, recording!)).trim();
+            heard = await writeDown(service, recording!);
         } catch (e) {
             return fail(e instanceof ServiceError ? e.message : "It could not be written down.");
         }
         if (mine !== turn) return;
-        if (!heard) return fail("I heard no words.");
-        words = heard;
+        if (!heard.text) return fail("I heard no words.");
+        words = heard.text;
+        // Poor sound, such as a car's hands-free set, can come back as words he never said (2 Jan 2027).
+        if (heard.unsure) return fail(`Did you say: “${words}”`, true);
     }
 
     try {

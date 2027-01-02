@@ -98,7 +98,7 @@ Links are read as "a link to" plus the site, and code blocks are skipped. Playin
 
 AgentDisc also runs on an Android phone, in Firefox, and opens like an app from its own icon, without the address bar, in the channel you left. It keeps Discord's own phone layout, with AgentDisc's look and signs in it. The read-aloud voice works there too, with its bar just above the message box.
 
-The phone has one thing more: a microphone in the message box, for talking instead of typing. Tap it and talk as long as you want; a strip shows the time and a dot that moves with your voice. Tap the blue arrow and your words are written down and sent as your own message; the sound itself is kept nowhere. The cross throws it away, and asks once when you talked for more than ten seconds. If the connection fails, what you said stays on the phone with a "Try again" button. It needs the voice service, like the read-aloud voice.
+The phone has one thing more: a microphone in the message box, for talking instead of typing. Tap it and talk as long as you want; a strip shows the time and a dot that moves with your voice. Tap the blue arrow and your words are written down and sent as your own message; the sound itself is kept nowhere. The cross throws it away, and asks once when you talked for more than ten seconds. When the sound was poor, as through a car's hands-free set, and the service is not sure of the words, nothing is sent: the strip shows them ("Did you say: …") and you press Send or the cross. If the connection fails, what you said stays on the phone with a "Try again" button. It needs the voice service, like the read-aloud voice.
 
 The game window, Ideas, the Today timer, the blue bookmarks and the turning down of YouTube stay on the computer.
 

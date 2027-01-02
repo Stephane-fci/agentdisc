@@ -119,7 +119,7 @@ test("the daily tripwire refuses once the limit is reached", async () => {
 
 test("the tripwire lets pieces through until the sum passes the limit", async () => {
     calls = [];
-    const env = makeEnv("0.01"); // about 480 characters at the guessed price
+    const env = makeEnv(String(Math.ceil(200 * mod.usdPerChar() * 1e6) * 2.5 / 1e6)); // Two pieces fit at either price.
     const texts = ["a".repeat(200), "b".repeat(200), "c".repeat(200)];
     const statuses = [];
     for (const text of texts) statuses.push((await worker.fetch(speakReq({ text, voice: "en-us-concierge-1" }), env)).status);
@@ -164,12 +164,23 @@ test("a recording comes back as text, with the names sent along and nothing kept
     env.AI = { run: async (model, ask) => { asked.push([model, ask]); return { text: " Ask Anna. ", transcription_info: { duration: 2.5, language: "en" } }; } };
     const res = await worker.fetch(recording(), env);
     assert.equal(res.status, 200);
-    assert.deepEqual(await res.json(), { text: "Ask Anna.", seconds: 2.5, language: "en" });
+    assert.deepEqual(await res.json(), { text: "Ask Anna.", unsure: false, seconds: 2.5, language: "en" });
     assert.equal(res.headers.get("Access-Control-Allow-Origin"), "https://discord.com");
     assert.equal(asked.length, 1);
     assert.deepEqual(Buffer.from(asked[0][1].audio, "base64"), Buffer.from([79, 103, 103, 83, 0, 255]));
     assert.equal(asked[0][1].initial_prompt, "Anna, Zoe");
     assert.equal(env.kv.size + env.store.size + calls.length, 0);
+});
+
+test("words the model is not sure of come back marked, so the app can ask before it sends them", () => {
+    const part = (avg_logprob, start, end) => ({ avg_logprob, start, end });
+    const heard = (duration, speech, ...segments) => ({ transcription_info: { duration, duration_after_vad: speech }, segments });
+    assert.equal(mod.isUnsure(heard(3, 2.8, part(-0.45, 0, 2))), false); // "Okay.", said clearly
+    assert.equal(mod.isUnsure(heard(7.6, 2.8, part(-0.6, 0, 2))), true); // the invented "Thank you."
+    assert.equal(mod.isUnsure(heard(40, 2, part(-0.2, 0, 2))), true); // 40 seconds of talking, 2 understood
+    assert.equal(mod.isUnsure(heard(40, 30, part(-0.15, 0, 28), part(-0.9, 28, 30))), false); // one weak word in a long message
+    assert.equal(mod.isUnsure({ text: "ok" }), false); // an answer without these marks
+    assert.equal(mod.isUnsure({ segments: [{ avg_logprob: -0.9 }] }), true);
 });
 
 test("a recording without the pass, of another kind, empty or too big never reaches the model", async () => {

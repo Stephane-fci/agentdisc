@@ -103,8 +103,8 @@ export async function makeSpeech(service: string, text: string, voice: string, s
     return { sound, source, key };
 }
 
-// What he said, written down. The service keeps nothing of the recording.
-export async function writeDown(service: string, recording: Blob): Promise<string> {
+// What he said, written down, and whether the service doubts it heard him right. It keeps nothing of the recording.
+export async function writeDown(service: string, recording: Blob): Promise<{ text: string; unsure: boolean; }> {
     if (!pass) throw new ServiceError("The voice pass is missing.", "no-pass");
     let res: Response;
     try {
@@ -118,7 +118,8 @@ export async function writeDown(service: string, recording: Blob): Promise<strin
     }
     if (res.status === 401) throw new ServiceError("The voice service refused the pass.", "pass-refused");
     if (!res.ok) throw new ServiceError("The voice service could not write it down.", "voice-failed");
-    return String((await res.json()).text ?? "").trim();
+    const heard = await res.json();
+    return { text: String(heard.text ?? "").trim(), unsure: heard.unsure === true };
 }
 
 // After a new piece plays, keep a small copy in the service's store for 30 days.

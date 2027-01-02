@@ -8,7 +8,7 @@ import { DurableObject } from "cloudflare:workers";
 // each finished piece's audio for 30 days so a replay costs nothing, and stops
 // making new audio past a daily spending tripwire.
 
-export const VERSION = "1.2.0";
+export const VERSION = "1.3.0";
 export const MODEL = "gemini-3.8-flash-tts";
 const LISTEN_MODEL = "@cf/openai/whisper-large-v3-turbo";
 export const MAX_RECORDING_BYTES = 24 * 1024 * 1024; // Hours of speech at the size the app records.
@@ -30,7 +30,7 @@ const KEY_NAME = /^[0-9a-f]{64}$/;
 // costs $9 per million sound tokens (25 a second); a real answer measured about
 // 1.9 sound tokens per character. 2.2 tokens per character plus the text going in.
 // Doubles on 1 January 2027 with Google's price.
-function usdPerChar(now = new Date()) {
+export function usdPerChar(now = new Date()) {
     const base = 2.2 * 9 / 1e6 + 0.5 / 1e6;
     return now >= new Date("2027-01-01T00:00:00Z") ? base * 2 : base;
 }
@@ -138,6 +138,21 @@ async function passOk(request, env) {
     return sameText(await sha256Hex(m[1]), String(env.PASS_SHA256).trim().toLowerCase());
 }
 
+// Poor sound, such as a car's hands-free set, makes the model invent a short line instead of hearing nothing. How
+// sure it is of its own words shows it: in about 170 recordings of known sentences in noise, no right one lay below this
+// line and most invented ones did. The other sign is a longer recording in which it found hardly any speech.
+const SURE_ENOUGH = -0.46;
+export function isUnsure({ transcription_info: { duration = 0, duration_after_vad: speech = duration } = {}, segments }) {
+    let sum = 0, length = 0;
+    for (const s of segments ?? []) {
+        if (!Number.isFinite(s.avg_logprob)) continue;
+        const long = Math.max(s.end - s.start, 0.1) || 0.1;
+        sum += s.avg_logprob * long;
+        length += long;
+    }
+    return duration > 10 && speech < duration / 4 || length > 0 && sum / length < SURE_ENOUGH;
+}
+
 // Speech to text: the body is one recording, the answer its words. The names you use often can go in
 // the WORDS setting (one normal sentence that holds them), so the model spells them right. One second try covers a busy moment.
 async function write(request, env, cors) {
@@ -152,7 +167,8 @@ async function write(request, env, cors) {
         try { answer = await env.AI.run(LISTEN_MODEL, ask); } catch (e) { problem = e; }
     }
     if (!answer) return json({ error: "write-failed", message: String(problem?.message ?? problem).slice(0, 200) }, 502, cors);
-    return json({ text: String(answer.text ?? "").trim(), seconds: answer.transcription_info?.duration ?? null, language: answer.transcription_info?.language ?? null }, 200, cors);
+    const text = String(answer.text ?? "").trim();
+    return json({ text, unsure: !!text && isUnsure(answer), seconds: answer.transcription_info?.duration ?? null, language: answer.transcription_info?.language ?? null }, 200, cors);
 }
 
 // The saved copy's name: the same text in the same voice and model always gets the same name.
